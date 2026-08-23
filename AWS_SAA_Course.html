@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AWS Certified Solutions Architect Associate SAA-C03 初学者向けストーリー教材">
+  <title>SAA-C03 初学者ワークブック — Sora Shop</title>
+  <style>
+:root {
+  --bg: #0c1117;
+  --bg-2: #121a24;
+  --panel: #17212d;
+  --panel-2: #1d2a3a;
+  --line: #2a3b50;
+  --text: #e8eef6;
+  --muted: #8fa0b8;
+  --navy: #232f3e;
+  --orange: #ff9900;
+  --orange-2: #ffb84d;
+  --teal: #2bd4c7;
+  --blue: #5aa7ff;
+  --green: #3ecf8e;
+  --red: #ff6b7a;
+  --yellow: #f5c542;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .35);
+  --radius: 14px;
+  --sidebar: 280px;
+  --font: "IBM Plex Sans JP", "Noto Sans JP", "Hiragino Sans", sans-serif;
+  --mono: "IBM Plex Mono", "Consolas", monospace;
+}
+
+[data-theme="light"] {
+  --bg: #f4f1ea;
+  --bg-2: #fffdf8;
+  --panel: #ffffff;
+  --panel-2: #f7f3ea;
+  --line: #e2d8c4;
+  --text: #1c2430;
+  --muted: #5c6b80;
+  --shadow: 0 12px 36px rgba(35, 47, 62, .1);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16.5px;
+  line-height: 1.85;
+}
+
+body {
+  background-image:
+    radial-gradient(1200px 500px at 80% -10%, rgba(255, 153, 0, .08), transparent 55%),
+    radial-gradient(900px 400px at -10% 20%, rgba(43, 212, 199, .06), transparent 50%);
+}
+
+a { color: var(--orange-2); }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar) 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  background: linear-gradient(180deg, #101821, #0d141c 40%);
+  border-right: 1px solid var(--line);
+  padding: 18px 14px 40px;
+}
+[data-theme="light"] .sidebar {
+  background: linear-gradient(180deg, #232f3e, #1b2532);
+  color: #e8eef6;
+}
+
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px 16px;
+}
+.brand-mark {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: var(--orange);
+  color: #1a1206;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: .04em;
+  line-height: 1.35;
+}
+.brand p {
+  margin: 0;
+  color: #9eb0c7;
+  font-size: 11px;
+}
+
+.search {
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #33465e;
+  background: #0c131b;
+  color: inherit;
+  font-family: inherit;
+}
+
+.toc-group { margin: 14px 0 6px; }
+.toc-group h2 {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #7e92ab;
+}
+.toc a {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  text-decoration: none;
+  color: #d5e0ee;
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.toc a:hover, .toc a.active {
+  background: rgba(255, 153, 0, .14);
+  color: #fff;
+}
+.toc a .num {
+  flex: 0 0 22px;
+  color: var(--orange);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.toc a.done::after {
+  content: "✓";
+  margin-left: auto;
+  color: var(--green);
+  font-size: 12px;
+}
+
+.main { min-width: 0; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 28px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.progress-wrap { flex: 1; max-width: 420px; }
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bar {
+  height: 8px;
+  background: var(--panel-2);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--orange), var(--teal));
+  transition: width .35s ease;
+}
+.top-actions { display: flex; gap: 8px; }
+.btn, button.btn {
+  font-family: inherit;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.btn.primary {
+  background: var(--orange);
+  color: #1a1206;
+  border-color: transparent;
+  font-weight: 700;
+}
+.btn:hover { filter: brightness(1.08); }
+
+.content {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 28px 120px;
+}
+
+.hero {
+  background:
+    linear-gradient(135deg, rgba(255,153,0,.12), transparent 40%),
+    var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 36px 36px 28px;
+  box-shadow: var(--shadow);
+}
+.kicker {
+  color: var(--orange);
+  font-size: 12px;
+  letter-spacing: .16em;
+  font-weight: 700;
+}
+.hero h2 {
+  margin: 6px 0 10px;
+  font-size: 34px;
+  line-height: 1.25;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 22px;
+}
+.stat {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+.stat b { display: block; font-size: 20px; color: var(--orange-2); }
+.stat span { font-size: 12px; color: var(--muted); }
+
+.chapter {
+  margin: 56px 0 0;
+  scroll-margin-top: 84px;
+}
+.chapter h2.ch-title {
+  font-size: 28px;
+  margin: 0 0 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.chapter h3 {
+  margin: 28px 0 8px;
+  font-size: 20px;
+}
+.chapter h4 { margin: 18px 0 6px; }
+.lede { color: var(--muted); margin-top: 0; }
+
+.callout {
+  border-left: 4px solid var(--orange);
+  background: var(--panel);
+  border-radius: 0 12px 12px 0;
+  padding: 12px 16px;
+  margin: 16px 0;
+}
+.callout.exam { border-color: var(--blue); }
+.callout.warn { border-color: var(--yellow); }
+.callout.ok { border-color: var(--green); }
+.callout strong { display: block; margin-bottom: 2px; }
+
+.grid-2, .grid-3 {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.grid-2 { grid-template-columns: 1fr 1fr; }
+.grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.card h4 { margin-top: 0; }
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  margin: 12px 0 20px;
+}
+.compare th, .compare td {
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.compare th { background: var(--panel-2); }
+
+.tip {
+  border-bottom: 1px dotted var(--orange);
+  cursor: help;
+  color: inherit;
+}
+.tooltip {
+  position: fixed;
+  z-index: 80;
+  max-width: 320px;
+  background: #101822;
+  color: #eef4fb;
+  border: 1px solid #3a516c;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.tooltip.show { opacity: 1; transform: none; }
+.tooltip b { color: var(--orange); display: block; margin-bottom: 4px; }
+
+.lab {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  margin: 18px 0 24px;
+}
+.lab-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.lab-head h4 { margin: 0; }
+.lab-note { color: var(--muted); font-size: 13px; }
+.lab-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chip {
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.chip.on, .chip:hover {
+  border-color: var(--orange);
+  background: rgba(255,153,0,.12);
+}
+
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background:
+    linear-gradient(#1a2736, #1a2736) padding-box,
+    repeating-linear-gradient(0deg, transparent, transparent 23px, rgba(255,255,255,.04) 24px),
+    repeating-linear-gradient(90deg, transparent, transparent 23px, rgba(255,255,255,.04) 24px);
+  min-height: 320px;
+  border: 1px solid var(--line);
+}
+svg.scene { width: 100%; height: 360px; display: block; }
+.node {
+  fill: #243447;
+  stroke: #6f86a3;
+  stroke-width: 1.5;
+}
+.node.hot { stroke: var(--orange); fill: #3a2a12; }
+.label { fill: #dce6f3; font-size: 12px; font-family: var(--font); }
+.pkt {
+  fill: var(--orange);
+  filter: drop-shadow(0 0 6px rgba(255,153,0,.8));
+}
+
+.quiz {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 22px 0;
+}
+.quiz h4 { margin: 0 0 8px; }
+.q-item { margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+.choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 6px 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.choice.correct { border-color: var(--green); background: rgba(62,207,142,.12); }
+.choice.wrong { border-color: var(--red); background: rgba(255,107,122,.1); }
+.explain {
+  display: none;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  font-size: 14px;
+}
+.explain.show { display: block; }
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.refs a { display: inline-block; margin: 0 12px 8px 0; }
+
+.footer-note {
+  margin-top: 48px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 980px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; max-height: 42vh; }
+  .hero-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .hero h2 { font-size: 26px; }
+}
+
+/* 2026 visual refresh */
+:root {
+  --bg: #07111f;
+  --bg-2: #0e1b2e;
+  --panel: #11243b;
+  --panel-2: #172f4c;
+  --line: #294865;
+  --text: #f4f8ff;
+  --muted: #afc4dc;
+  --orange: #ff9d2e;
+  --orange-2: #ffc56e;
+  --teal: #35e0ce;
+  --blue: #62a9ff;
+  --purple: #a88bff;
+  --pink: #ff74af;
+  --green: #52dda0;
+  --red: #ff7584;
+  --yellow: #ffd45c;
+}
+
+body {
+  background:
+    radial-gradient(circle at 15% 8%, rgba(98, 169, 255, .14), transparent 26rem),
+    radial-gradient(circle at 88% 18%, rgba(255, 157, 46, .13), transparent 28rem),
+    radial-gradient(circle at 55% 72%, rgba(53, 224, 206, .08), transparent 34rem),
+    var(--bg);
+}
+
+.sidebar {
+  background:
+    radial-gradient(circle at 50% 0, rgba(98, 169, 255, .14), transparent 18rem),
+    linear-gradient(180deg, #0d1c2d, #07111f 70%);
+  box-shadow: 10px 0 40px rgba(0, 0, 0, .18);
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, var(--orange), #ffcd62);
+  box-shadow: 0 0 28px rgba(255, 157, 46, .32);
+}
+
+.search:focus,
+.btn:focus-visible,
+.chip:focus-visible,
+.choice:focus-visible,
+.tip:focus-visible {
+  outline: 3px solid rgba(98, 169, 255, .5);
+  outline-offset: 2px;
+}
+
+.toc a {
+  border: 1px solid transparent;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+
+.toc a:hover,
+.toc a.active {
+  transform: translateX(4px);
+  border-color: rgba(255, 157, 46, .35);
+  background: linear-gradient(90deg, rgba(255, 157, 46, .18), rgba(98, 169, 255, .08));
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-color: rgba(98, 169, 255, .35);
+  background:
+    linear-gradient(135deg, rgba(98, 169, 255, .17), transparent 42%),
+    linear-gradient(315deg, rgba(255, 157, 46, .14), transparent 45%),
+    var(--panel);
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.hero::before {
+  width: 260px;
+  height: 260px;
+  right: -90px;
+  top: -110px;
+  border: 1px solid rgba(53, 224, 206, .25);
+  box-shadow: inset 0 0 70px rgba(53, 224, 206, .06);
+  animation: float-orbit 8s ease-in-out infinite;
+}
+
+.hero::after {
+  width: 100px;
+  height: 100px;
+  right: 70px;
+  top: 70px;
+  background: radial-gradient(circle, rgba(255, 157, 46, .28), transparent 68%);
+  animation: pulse-cloud 4s ease-in-out infinite;
+}
+
+@keyframes float-orbit {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(-18px, 20px) rotate(12deg); }
+}
+
+@keyframes pulse-cloud {
+  0%, 100% { transform: scale(.9); opacity: .65; }
+  50% { transform: scale(1.16); opacity: 1; }
+}
+
+.hero h2 {
+  max-width: 760px;
+  background: linear-gradient(90deg, #fff 10%, #bfe2ff 55%, #ffd89b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.status-pill,
+.interactive-badge,
+.domain-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-pill {
+  margin: 8px 0 2px;
+  padding: 6px 11px;
+  color: #bfffe8;
+  border: 1px solid rgba(82, 221, 160, .45);
+  background: rgba(82, 221, 160, .1);
+}
+
+.status-pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+.hero-actions,
+.quick-paths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.quick-path {
+  flex: 1 1 180px;
+  text-decoration: none;
+  color: var(--text);
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(7, 17, 31, .45);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.quick-path:hover {
+  transform: translateY(-3px);
+  border-color: var(--teal);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+}
+
+.quick-path b,
+.quick-path small { display: block; }
+.quick-path small { color: var(--muted); }
+
+.stat {
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.stat::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--orange), var(--teal));
+}
+
+.stat:hover { transform: translateY(-4px); border-color: var(--blue); }
+
+.chapter {
+  padding: 28px;
+  border: 1px solid rgba(41, 72, 101, .7);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(17, 36, 59, .83), rgba(7, 17, 31, .68));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .15);
+}
+
+.chapter h2.ch-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-image: linear-gradient(90deg, var(--orange), var(--teal), transparent) 1;
+}
+
+.chapter h2.ch-title::before {
+  content: "";
+  flex: 0 0 10px;
+  width: 10px;
+  height: 34px;
+  border-radius: 99px;
+  background: linear-gradient(var(--orange), var(--pink));
+  box-shadow: 0 0 18px rgba(255, 157, 46, .28);
+}
+
+.card {
+  box-shadow: inset 0 1px rgba(255, 255, 255, .03);
+  transition: transform .18s ease, border-color .18s ease;
+}
+
+.card:hover { transform: translateY(-2px); border-color: rgba(98, 169, 255, .65); }
+
+.callout {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(255, 157, 46, .09), var(--panel));
+}
+
+.callout.exam { background: linear-gradient(90deg, rgba(98, 169, 255, .12), var(--panel)); }
+.callout.warn { background: linear-gradient(90deg, rgba(255, 212, 92, .11), var(--panel)); }
+.callout.ok { background: linear-gradient(90deg, rgba(82, 221, 160, .11), var(--panel)); }
+
+.lab {
+  position: relative;
+  border-color: rgba(53, 224, 206, .35);
+  background:
+    radial-gradient(circle at 100% 0, rgba(53, 224, 206, .09), transparent 18rem),
+    var(--panel);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .22);
+}
+
+.lab::before {
+  content: "INTERACTIVE";
+  position: absolute;
+  right: 14px;
+  top: -11px;
+  padding: 3px 10px;
+  color: #07111f;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--teal), #8affef);
+  font: 700 10px/1.5 var(--mono);
+  letter-spacing: .08em;
+  box-shadow: 0 6px 18px rgba(53, 224, 206, .2);
+}
+
+.chip {
+  min-height: 38px;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+.chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(0, 0, 0, .2);
+}
+
+.chip.on {
+  color: #fff;
+  border-color: var(--orange);
+  background: linear-gradient(90deg, rgba(255, 157, 46, .3), rgba(168, 139, 255, .18));
+}
+
+.choice {
+  position: relative;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.choice:hover:not(.correct):not(.wrong) {
+  transform: translateX(4px);
+  border-color: var(--blue);
+  background: rgba(98, 169, 255, .1);
+}
+
+.choice.correct::after,
+.choice.wrong::after {
+  position: absolute;
+  right: 12px;
+  top: 9px;
+  font-weight: 700;
+}
+.choice.correct::after { content: "✓"; color: var(--green); }
+.choice.wrong::after { content: "×"; color: var(--red); }
+
+.compare {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.compare th {
+  color: #dff4ff;
+  background: linear-gradient(90deg, #1b3857, #203c55);
+}
+.compare tr:nth-child(even) td { background: rgba(98, 169, 255, .035); }
+.compare tr:hover td { background: rgba(53, 224, 206, .07); }
+
+.quiz {
+  border-color: rgba(168, 139, 255, .38);
+  background:
+    radial-gradient(circle at 100% 0, rgba(168, 139, 255, .1), transparent 16rem),
+    var(--panel);
+}
+
+.quiz > h4::before {
+  content: "CHECK";
+  margin-right: 8px;
+  padding: 3px 7px;
+  color: #140d28;
+  border-radius: 6px;
+  background: var(--purple);
+  font: 700 10px/1 var(--mono);
+}
+
+.arch-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  min-height: 142px;
+  margin: 16px 0;
+  padding: 16px;
+  overflow-x: auto;
+  border: 1px dashed rgba(98, 169, 255, .45);
+  border-radius: 16px;
+  background:
+    linear-gradient(rgba(98, 169, 255, .04), rgba(53, 224, 206, .03)),
+    repeating-linear-gradient(90deg, transparent 0 39px, rgba(255, 255, 255, .025) 40px);
+}
+
+.arch-node {
+  flex: 1 0 145px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 12px;
+  text-align: center;
+  border: 1px solid rgba(53, 224, 206, .45);
+  border-radius: 14px;
+  background: linear-gradient(150deg, rgba(53, 224, 206, .14), rgba(98, 169, 255, .08));
+  animation: node-in .24s ease-out;
+}
+
+.arch-node.risky {
+  border-color: rgba(255, 117, 132, .58);
+  background: rgba(255, 117, 132, .1);
+}
+
+.arch-node span { font-size: 27px; }
+.arch-node b { font-size: 13px; }
+.arch-node small { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.arch-arrow { align-self: center; color: var(--orange); font-weight: 700; }
+.arch-empty { margin: auto; color: var(--muted); }
+.result-ok { color: var(--green); }
+.result-bad { color: var(--red); }
+
+@keyframes node-in {
+  from { opacity: 0; transform: translateY(8px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.course-principle {
+  margin-top: 18px;
+  padding: 12px 14px;
+  color: #dff9ff;
+  border: 1px solid rgba(53, 224, 206, .28);
+  border-radius: 12px;
+  background: rgba(53, 224, 206, .07);
+  font-size: 13px;
+}
+
+.course-map {
+  margin: 28px 0 50px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(17, 36, 59, .72);
+}
+
+.course-map h2,
+.course-map p { margin: 0; }
+.course-map p { color: var(--muted); }
+
+.course-map > div {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.course-map a {
+  position: relative;
+  padding: 12px 10px;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  transition: transform .18s ease, border-color .18s ease;
+}
+
+.course-map a:not(:last-child)::after {
+  content: "›";
+  position: absolute;
+  z-index: 2;
+  right: -8px;
+  top: 27px;
+  color: var(--orange);
+  font-size: 21px;
+}
+
+.course-map a:hover {
+  transform: translateY(-3px);
+  border-color: var(--teal);
+}
+
+.course-map b,
+.course-map span { display: block; }
+.course-map b { color: var(--orange-2); font-size: 13px; }
+.course-map span { color: var(--muted); font-size: 11px; }
+
+.lesson-position {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+  color: var(--teal);
+  font: 600 11px/1.4 var(--mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.lesson-question {
+  margin: 12px 0 22px;
+  padding: 15px 17px;
+  color: #e9f8ff;
+  border-left: 4px solid var(--blue);
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(90deg, rgba(98, 169, 255, .14), rgba(98, 169, 255, .03));
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.learning-goals {
+  margin: 20px 0 32px;
+  padding: 18px 20px;
+  border: 1px solid rgba(168, 139, 255, .38);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(168, 139, 255, .1), rgba(255, 116, 175, .04));
+}
+
+.learning-goals h3 {
+  margin: 0 0 9px;
+  color: #d8ccff;
+  font-size: 16px;
+}
+
+.learning-goals ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learning-goals li {
+  position: relative;
+  padding-left: 23px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.learning-goals li::before {
+  content: "○";
+  position: absolute;
+  left: 0;
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.lesson-body > h3 {
+  position: relative;
+  margin-top: 38px;
+  padding-left: 15px;
+}
+
+.lesson-body > h3::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .48em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 10px var(--orange);
+}
+
+.lesson-body > p {
+  max-width: 78ch;
+  margin: 11px 0;
+}
+
+.lesson-recap {
+  margin: 34px 0 22px;
+  padding: 18px 20px;
+  border: 1px solid rgba(82, 221, 160, .38);
+  border-radius: 16px;
+  background: rgba(82, 221, 160, .07);
+}
+
+.lesson-recap h3 {
+  margin: 0 0 10px;
+  color: var(--green);
+  font-size: 16px;
+}
+
+.lesson-recap ol {
+  margin: 0;
+  padding-left: 25px;
+}
+
+.lesson-recap li {
+  padding: 3px 0 3px 5px;
+}
+
+.lesson-recap li::marker {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.lesson-bridge {
+  margin-top: 25px;
+  padding: 16px 18px;
+  border: 1px dashed rgba(255, 157, 46, .48);
+  border-radius: 14px;
+  background: rgba(255, 157, 46, .05);
+}
+
+.lesson-bridge b { color: var(--orange-2); }
+.lesson-bridge p { margin: 4px 0 0; color: var(--muted); }
+
+.learning-roadmap,
+.exam-method {
+  display: grid;
+  gap: 9px;
+  margin: 20px 0;
+}
+
+.learning-roadmap { grid-template-columns: repeat(5, 1fr); }
+.exam-method { grid-template-columns: repeat(5, 1fr); }
+
+.learning-roadmap > div,
+.exam-method > div {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+.learning-roadmap b,
+.learning-roadmap span,
+.exam-method b,
+.exam-method span { display: block; }
+
+.learning-roadmap b { color: var(--orange-2); font-size: 13px; }
+.learning-roadmap span { color: var(--muted); font-size: 11px; }
+.exam-method b { color: var(--teal); font: 700 22px/1 var(--mono); }
+.exam-method span { margin-top: 7px; font-size: 12px; line-height: 1.5; }
+
+.source-note {
+  margin-top: 54px;
+  padding: 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+[data-theme="light"] .course-map { background: rgba(255, 255, 255, .82); }
+[data-theme="light"] .lesson-question { color: #18334a; }
+[data-theme="light"] .learning-goals h3 { color: #604a9e; }
+
+.mobile-menu { display: none; }
+
+[data-theme="light"] {
+  --bg: #eef5fb;
+  --bg-2: #f7fbff;
+  --panel: #ffffff;
+  --panel-2: #eaf3fa;
+  --line: #bed2e3;
+  --text: #152538;
+  --muted: #526d86;
+}
+
+[data-theme="light"] body {
+  background:
+    radial-gradient(circle at 10% 0, rgba(98, 169, 255, .18), transparent 30rem),
+    radial-gradient(circle at 90% 18%, rgba(255, 157, 46, .14), transparent 28rem),
+    var(--bg);
+}
+
+[data-theme="light"] .chapter {
+  background: rgba(255, 255, 255, .88);
+  box-shadow: 0 18px 42px rgba(28, 65, 96, .09);
+}
+
+[data-theme="light"] .hero h2 {
+  background: linear-gradient(90deg, #172f4c, #246da3 60%, #b66000);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+[data-theme="light"] .label { fill: #eaf5ff; }
+
+@media (max-width: 980px) {
+  .mobile-menu { display: inline-flex; }
+  .sidebar {
+    position: fixed;
+    z-index: 100;
+    inset: 0 auto 0 0;
+    width: min(86vw, 320px);
+    height: 100vh;
+    max-height: none;
+    transform: translateX(-105%);
+    transition: transform .25s ease;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .topbar { padding: 10px 14px; }
+  .content { padding: 18px 14px 90px; }
+  .chapter { padding: 20px 16px; border-radius: 18px; }
+  .hero { padding: 28px 20px 24px; }
+  .top-actions .primary { display: none; }
+  svg.scene { height: auto; min-height: 260px; }
+  .course-map > div { grid-template-columns: repeat(2, 1fr); }
+  .course-map a::after { display: none; }
+  .learning-goals ul { grid-template-columns: 1fr; }
+  .learning-roadmap,
+  .exam-method { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="site-sidebar">
+    <div class="brand">
+      <div class="brand-mark">SA</div>
+      <div>
+        <h1>Sora Shop で学ぶ<br>Solutions Architect</h1>
+        <p>SAA-C03 改稿版 / 2026</p>
+      </div>
+    </div>
+    <input class="search" id="toc-search" type="search" placeholder="単元を検索">
+    <nav class="toc" aria-label="教材の目次"></nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="btn mobile-menu" id="menu-btn" type="button" aria-controls="site-sidebar" aria-expanded="false">☰ 目次</button>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>学習の進捗</span><span id="prog-text">0 / 15</span></div>
+        <div class="bar"><span id="prog-bar"></span></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="theme-btn" type="button">テーマ切替</button>
+        <a class="btn primary" href="#ch00">最初から学ぶ</a>
+      </div>
+    </header>
+    <div class="content">
+      <section class="hero" id="top">
+        <div class="kicker">AWS CERTIFIED SOLUTIONS ARCHITECT – ASSOCIATE</div>
+        <div class="status-pill">教材を読み込んでいます</div>
+        <h2>Sora Shopを育てながら、AWS設計の理由を学ぶ</h2>
+      </section>
+    </div>
+  </main>
+</div>
+<script>window.GLOSSARY = {
+  IAM: { t: "IAM（アイアム）", d: "Identity and Access Management。AWSの中で「誰が・何を・どこまでしてよいか」を決める身分証明サービス。ユーザー、グループ、ロール、ポリシーで構成する。" },
+  ポリシー: { t: "ポリシー", d: "JSONで書かれた許可ルール。「誰に（Principal）」「何を（Action）」「どの資源に（Resource）」許可／拒否するかを書く。" },
+  ロール: { t: "IAMロール", d: "人ではなく「仕事の役割」に付ける一時的な身分。EC2やLambdaが他サービスにアクセスするときは、アクセスキーではなくロールを使うのが正解。" },
+  ルートユーザー: { t: "ルートユーザー", d: "アカウント作成時の最強アカウント。日常作業では使わない。MFAを必ず有効化し、請求とごく一部の操作だけに限定する。" },
+  MFA: { t: "MFA", d: "Multi-Factor Authentication。パスワードに加えてスマホアプリなどの第2要素を求める仕組み。ルートと特権ユーザーには必須。" },
+  STS: { t: "STS", d: "Security Token Service。一時的な認証情報を発行するサービス。ロールを引き受ける（AssumeRole）ときに使う。" },
+  SCP: { t: "SCP", d: "Service Control Policy。Organizationsで「アカウントに絶対させないこと」を上から被せるガードレール。許可を足すのではなく、上限を決める。" },
+  Organizations: { t: "AWS Organizations", d: "複数AWSアカウントをまとめて管理する枠組み。請求の統合、SCP、アカウントの階層（OU）を扱う。" },
+  "責任共有モデル": { t: "責任共有モデル", d: "セキュリティをAWSと顧客で分担する考え方。AWSはクラウド「の」セキュリティ、顧客はクラウド「内」のセキュリティを担当する。" },
+  リージョン: { t: "リージョン", d: "地理的に独立したAWSのデータセンター群。例: 東京（ap-northeast-1）。災害対策やレイテンシのために選ぶ。" },
+  AZ: { t: "アベイラビリティーゾーン（AZ）", d: "1つのリージョン内にある、電源・ネットワークが独立したデータセンター群。Multi-AZにすると1つのAZ障害に耐えられる。" },
+  "エッジロケーション": { t: "エッジロケーション", d: "世界中に散らばる小さな拠点。CloudFrontやRoute 53、Global Acceleratorがユーザーの近くで応答するために使う。" },
+  VPC: { t: "VPC", d: "Virtual Private Cloud。AWS内に作る自分専用の仮想ネットワーク。住所（CIDR）を決め、サブネットに分割する。" },
+  CIDR: { t: "CIDR", d: "IPアドレスの範囲の書き方。例: 10.0.0.0/16 は約65,000個の住所。数字が大きいほど範囲は狭い（/24は256個）。" },
+  サブネット: { t: "サブネット", d: "VPCをさらに分けた小区画。必ず1つのAZに属する。インターネットに出られるかどうかでパブリック／プライベートに分ける。" },
+  IGW: { t: "インターネットゲートウェイ", d: "VPCとインターネットをつなぐ出入口。パブリックサブネットのルートテーブルが 0.0.0.0/0 → IGW を向く。" },
+  "NATゲートウェイ": { t: "NATゲートウェイ", d: "プライベートサブネットの資源が「外には出られるが、外からは直接入れない」ようにする翻訳機。AZ障害対策ではAZごとに置く。" },
+  "ルートテーブル": { t: "ルートテーブル", d: "「この宛先の通信は、この出口へ送れ」という道案内表。サブネットに紐づく。" },
+  "セキュリティグループ": { t: "セキュリティグループ（SG）", d: "インスタンスなどに付ける仮想ファイアウォール。ステートフル（戻り通信は自動許可）。デフォルトはすべて拒否、許可ルールだけ書く。" },
+  NACL: { t: "ネットワークACL", d: "サブネットの出入口を守るステートレスなフィルタ。行きと帰りを両方許可する必要がある。番号の小さいルールが先に評価される。" },
+  "VPCエンドポイント": { t: "VPCエンドポイント", d: "インターネットを通さずAWSサービスへ私的に接続する道。S3/DynamoDBはゲートウェイ型、それ以外はインターフェイス型（PrivateLink）。" },
+  PrivateLink: { t: "AWS PrivateLink", d: "インターフェイス型VPCエンドポイントの仕組み。他アカウントのサービスにも、インターネットを経由せず接続できる。" },
+  EC2: { t: "Amazon EC2", d: "Elastic Compute Cloud。仮想サーバーを借りるサービス。OSやアプリを自分で管理するIaaS。" },
+  "インスタンスタイプ": { t: "インスタンスタイプ", d: "CPU・メモリ・ネットワークの組み合わせ。汎用M、バーストT、計算特化C、メモリ特化Rなど。" },
+  "ユーザーデータ": { t: "ユーザーデータ", d: "EC2起動時に一度走る初期化スクリプト。パッケージ導入や設定の自動化に使う。" },
+  IMDS: { t: "インスタンスメタデータ", d: "EC2が自分の情報（ロールの一時キーなど）を取る内部API。IMDSv2（トークン必須）を使うのが安全。" },
+  "Auto Scaling": { t: "Auto Scaling", d: "負荷に応じてEC2の台数を増減する仕組み。水平スケールの中心。ヘルスチェックで壊れた台を入れ替える。" },
+  ALB: { t: "Application Load Balancer", d: "HTTP/HTTPS（レイヤー7）の負荷分散。パスやホスト名で振り分け、Webアプリの定番。" },
+  NLB: { t: "Network Load Balancer", d: "TCP/UDP（レイヤー4）の超低遅延負荷分散。固定IPや極低レイテンシが欲しいときに使う。" },
+  GWLB: { t: "Gateway Load Balancer", d: "ファイアウォールなど仮想アプライアンスへトラフィックを通す負荷分散。検査装置の前段。" },
+  S3: { t: "Amazon S3", d: "オブジェクトストレージ。ファイルを「バケット」に「オブジェクト」として置く。耐久性は11ナイン設計。容量上限は事実上なし。" },
+  バケット: { t: "バケット", d: "S3の入れ物。名前は世界で一意。リージョンを選んで作る。" },
+  "ライフサイクル": { t: "S3ライフサイクル", d: "日数が経ったら安い保管クラスへ移す、または削除する自動ルール。コスト最適化の定番。" },
+  "バージョニング": { t: "バージョニング", d: "同じキーの上書きや削除を履歴として残す機能。誤削除対策。有効化後は停止はできても完全オフはできない。" },
+  EBS: { t: "Amazon EBS", d: "EC2に付ける仮想ディスク（ブロックストレージ）。1つのAZに属する。スナップショットはS3に増分保存される。" },
+  EFS: { t: "Amazon EFS", d: "複数のLinux EC2が同時に使える共有ファイルシステム（NFS）。Multi-AZ。容量は自動で伸び縮みする。" },
+  FSx: { t: "Amazon FSx", d: "用途特化のファイルシステム。Windows（SMB）、Lustre（HPC）、NetApp ONTAP、OpenZFSなど。" },
+  RDS: { t: "Amazon RDS", d: "リレーショナルDBのマネージドサービス。MySQL、PostgreSQL、MariaDB、Oracle、SQL Server、Aurora。" },
+  Aurora: { t: "Amazon Aurora", d: "MySQL/PostgreSQL互換の高速RDS。ストレージは3AZに6コピー、最大128TBまで自動拡張。" },
+  DynamoDB: { t: "Amazon DynamoDB", d: "フルマネージドのNoSQL（キーバリュー／ドキュメント）。ミリ秒、ほぼ無限スケール。項目は最大400KB。" },
+  DAX: { t: "DynamoDB Accelerator", d: "DynamoDB専用のメモリキャッシュ。読み取りをマイクロ秒に近づける。" },
+  ElastiCache: { t: "Amazon ElastiCache", d: "メモリ内キャッシュ。Redis OSS / Valkey（永続化・複製あり）とMemcached（単純・マルチスレッド）。" },
+  Lambda: { t: "AWS Lambda", d: "サーバーを管理せず関数を実行するサービス。最大15分。リクエスト数＋実行時間で課金。" },
+  "API Gateway": { t: "Amazon API Gateway", d: "HTTP APIの玄関。認証、スロットリング、LambdaやALBへの接続を担う。" },
+  Fargate: { t: "AWS Fargate", d: "コンテナをサーバー管理なしで動かす起動タイプ。ECS/EKSで「EC2を持ちたくない」ときに選ぶ。" },
+  ECS: { t: "Amazon ECS", d: "AWSネイティブのコンテナオーケストレーション。シンプル。起動タイプはEC2かFargate。" },
+  EKS: { t: "Amazon EKS", d: "マネージドKubernetes。Kubernetesの知識・エコシステムが必要なときに選ぶ。" },
+  SQS: { t: "Amazon SQS", d: "キュー。送り手がメッセージを置き、受け手が取りに行く（プル）。コンポーネントを疎結合にする定番。" },
+  SNS: { t: "Amazon SNS", d: "トピックへの配信（プッシュ）。1対多のファンアウト。メール、Lambda、SQSなどに同時配信できる。" },
+  EventBridge: { t: "Amazon EventBridge", d: "イベントバス。内容（パターン）で行き先を振り分ける。AWSサービスやSaaSのイベント連携に強い。" },
+  "Step Functions": { t: "AWS Step Functions", d: "複数の処理を図（ステートマシン）でつなぐオーケストレーション。失敗時の再試行や分岐をコードなしで組む。" },
+  CloudFront: { t: "Amazon CloudFront", d: "CDN。世界のエッジでコンテンツをキャッシュし、オリジン（S3やALB）の負荷と遅延を減らす。" },
+  "Route 53": { t: "Amazon Route 53", d: "DNS。ドメイン名をIPや別名に変換する。フェイルオーバ、レイテンシ、地理などルーティングポリシーが試験頻出。" },
+  "Direct Connect": { t: "AWS Direct Connect", d: "データセンターとAWSを専用線でつなぐ。安定した帯域と低いデータ転送料。暗号化自体は別途（VPN併用など）。" },
+  "Site-to-Site VPN": { t: "Site-to-Site VPN", d: "インターネット経由の暗号化トンネル。早く安く拠点接続できるが、帯域はインターネット品質に依存する。" },
+  "Transit Gateway": { t: "AWS Transit Gateway", d: "多数のVPCやオンプレをハブ＆スポークでつなぐルーター。ピアリングのフルメッシュ地獄を避ける。" },
+  KMS: { t: "AWS KMS", d: "暗号化キーの管理サービス。S3、EBS、RDSなどの保管時暗号化の中心。キーポリシーも権限の一部。" },
+  "Secrets Manager": { t: "AWS Secrets Manager", d: "DBパスワードなどの秘密情報を保管し、自動ローテーションできる。Parameter Storeより高いが回転が得意。" },
+  WAF: { t: "AWS WAF", d: "Webアプリケーションファイアウォール。SQLインジェクションやXSSなどHTTP層の攻撃をルールで止める。" },
+  Shield: { t: "AWS Shield", d: "DDoS防護。Standardは無料で全顧客に付く。Advancedは大規模攻撃の追加防護と課金保護。" },
+  GuardDuty: { t: "Amazon GuardDuty", d: "脅威検出。CloudTrail、VPCフローログ、DNSログなどを機械学習で監視し、怪しい動きを見つける。" },
+  Macie: { t: "Amazon Macie", d: "S3内の個人情報（PII）などを機械学習で見つけるデータ分類サービス。" },
+  Cognito: { t: "Amazon Cognito", d: "アプリのエンドユーザー向け認証。ユーザープール（ログイン）とIDプール（AWS資格の一時発行）。" },
+  CloudWatch: { t: "Amazon CloudWatch", d: "メトリクス、ログ、アラーム、ダッシュボード。稼働の「今」を見る運用の目。" },
+  CloudTrail: { t: "AWS CloudTrail", d: "「誰が・いつ・何のAPIを呼んだか」の監査ログ。セキュリティ調査の出発点。" },
+  Config: { t: "AWS Config", d: "資源の設定履歴とコンプライアンス。SGが22番を開けていないか、などをルールで継続チェック。" },
+  CloudFormation: { t: "AWS CloudFormation", d: "インフラをテンプレート（コード）で作るIaC。再現性と監査性のため試験でも「手動よりコード」が好まれる。" },
+  "Well-Architected": { t: "Well-Architected Framework", d: "良い設計のものさし。6本の柱: 運用上の優秀性、セキュリティ、信頼性、パフォーマンス効率、コスト最適化、持続可能性。" },
+  RTO: { t: "RTO", d: "Recovery Time Objective。障害後、何分／何時間で復旧したいか。短いほど高い可用性が要る。" },
+  RPO: { t: "RPO", d: "Recovery Point Objective。障害時に「何分前までのデータ損失なら許せるか」。バックアップ頻度で決まる。" },
+  "Multi-AZ": { t: "Multi-AZ", d: "複数のAZに複製・配置すること。AZ障害に耐える高可用性の基本。リージョン障害には耐えない。" },
+  "読み取りレプリカ": { t: "読み取りレプリカ", d: "参照専用のDBコピー。読み取り負荷を分散する。フェイルオーバ用途の本命はMulti-AZ。" },
+  Spot: { t: "スポットインスタンス", d: "余っているEC2を最大約90%引きで使う。2分前通知で中断されうる。バッチやステートレスに向く。" },
+  "Savings Plans": { t: "Savings Plans", d: "1年または3年、時間あたりの利用額を約束して割引。RIより柔軟で、EC2/Fargate/Lambdaに使えるCompute SPがある。" },
+  "リザーブドインスタンス": { t: "リザーブドインスタンス（RI）", d: "特定のインスタンス利用を予約して割引。Savings Plansと並ぶ定常負荷向けの買い方。" },
+  Kinesis: { t: "Amazon Kinesis", d: "リアルタイムデータストリーム。Data Streams（自分で処理）、Data Firehose（S3等へ配信）が試験でよく出る。" },
+  Glue: { t: "AWS Glue", d: "サーバーレスのETL。クローラがスキーマを見つけ、ジョブがデータを変換してデータレイクへ載せる。" },
+  Athena: { t: "Amazon Athena", d: "S3上のファイルにSQLを投げて分析する。サーバー不要。クエリしたデータ量で課金。" },
+  DMS: { t: "AWS DMS", d: "Database Migration Service。稼働中のDBをほぼ止めずにAWSへ移す。同種・異種エンジンの移行。" },
+  "Snow Family": { t: "AWS Snow Family", d: "物理デバイスで大容量データを運ぶ。Snowball Edgeなど。回線では何週間もかかるTB/PB級に使う。" },
+  "Storage Gateway": { t: "AWS Storage Gateway", d: "オンプレからAWSストレージを「ローカルのファイル／ボリューム／テープ」として見せるハイブリッド装置。" },
+  OAC: { t: "Origin Access Control", d: "CloudFrontだけがS3オリジンを読めるようにする現在の推奨方式。古いOAIの後継。" },
+  "最小権限": { t: "最小権限の原則", d: "仕事に必要な権限だけを付ける考え方。ワイルドカード（*）の乱用は試験でも減点対象になりやすい。" },
+  "疎結合": { t: "疎結合", d: "部品同士が直接待ち合わず、キューやイベントでつながること。一方が落ちても全体が止まりにくい。" },
+  水平スケール: { t: "水平スケール", d: "同じ役割のサーバーを横に増やす（台数）。クラウドでは垂直（スペックアップ）よりこちらが基本。" },
+  "ステートレス": { t: "ステートレス", d: "サーバーが会話の記憶を持たないこと。セッションはDBやElastiCacheへ。Auto Scalingしやすい。" }
+};
+</script>
+<script>window.QUIZZES = {
+  ch01: [
+    {
+      q: "SAA-C03試験の説明として正しいものはどれか。",
+      choices: [
+        "採点対象は65問すべてで、合格には各ドメイン720点が必要",
+        "65問中15問は採点されず、合格はスケールスコア720以上。ドメインごとの合格点は不要",
+        "90分・50問、合格点は80%",
+        "コーディング実装の実技試験が含まれる"
+      ],
+      a: 1,
+      exp: "公式ガイドでは65問（複数選択含む）・130分。50問が採点対象、15問は将来のための未採点。合格は100〜1000のスケールで720。補償型採点なので全体で合格すればよい。"
+    },
+    {
+      q: "配点が最も高いドメインはどれか。",
+      choices: [
+        "コスト最適化（20%）",
+        "高パフォーマンス（24%）",
+        "セキュアなアーキテクチャ（30%）",
+        "回復力（26%）"
+      ],
+      a: 2,
+      exp: "公式ガイド: Secure 30 / Resilient 26 / High-Performing 24 / Cost 20。セキュリティを後回しにしない。"
+    }
+  ],
+  ch02: [
+    {
+      q: "責任共有モデルで、顧客の責任になるものはどれか。",
+      choices: [
+        "AZ間の物理ネットワークの冗長化",
+        "ハイパーバイザーのパッチ適用",
+        "S3バケットの公開設定とIAMポリシー",
+        "リージョン内のデータセンターの入退室管理"
+      ],
+      a: 2,
+      exp: "AWSはクラウド「の」セキュリティ（施設、ハードウェア、仮想化基盤）。顧客はクラウド「内」（設定、データ、アクセス制御、ゲストOSなど）。S3の公開設定は典型的な顧客責任。"
+    },
+    {
+      q: "1つのAZ障害に耐え、リージョン障害までは求めないWebシステムに最初に入れるべき設計はどれか。",
+      choices: [
+        "東京と大阪のActive-Active",
+        "パブリックサブネット1つにEC2を2台",
+        "少なくとも2つのAZにリソースを分散し、ALBで振り分ける",
+        "CloudFrontだけ置けばAZは1つでよい"
+      ],
+      a: 2,
+      exp: "AZ障害対策の基本はMulti-AZ。単一サブネット（=単一AZ）に寄せるとそこが単一障害点になる。"
+    }
+  ],
+  ch03: [
+    {
+      q: "10.0.0.0/16 の説明として最も適切なものはどれか。",
+      choices: [
+        "IPが16個しか使えない",
+        "先頭16ビットがネットワーク部で、約6.5万アドレスの私有ネットワーク範囲",
+        "インターネット上で一意のグローバルアドレス帯",
+        "/16は /24 より狭い"
+      ],
+      a: 1,
+      exp: "10.0.0.0/8 などはRFC1918のプライベートアドレス。/16はホスト部が16ビットなので約65,536個。/24の方が狭い。"
+    },
+    {
+      q: "HTTPSのWebサイトで開けるべきポートとして適切なものはどれか。",
+      choices: [
+        "22だけ",
+        "3306だけ",
+        "443（必要ならリダイレクト用に80）",
+        "すべてのポートを0.0.0.0/0で許可"
+      ],
+      a: 2,
+      exp: "HTTPSは443。80はHTTPから飛ばすときだけ。22は管理用SSH、3306はMySQL。全開放は試験でも実務でも不可。"
+    }
+  ],
+  ch04: [
+    {
+      q: "プライベートサブネットのEC2がS3へ大量アップロードする。コストもセキュリティも重視する場合の第一候補はどれか。",
+      choices: [
+        "NATゲートウェイ経由でインターネットへ出す",
+        "EC2にパブリックIPを付けて直接S3へ",
+        "S3用のゲートウェイ型VPCエンドポイントをルートテーブルに付ける",
+        "Direct Connectを必ず契約する"
+      ],
+      a: 2,
+      exp: "S3/DynamoDBはゲートウェイ型エンドポイントが無料で、NAT経由の転送料を避けプライベート接続できる。試験の超頻出。"
+    },
+    {
+      q: "セキュリティグループとNACLの違いとして正しいものはどれか。",
+      choices: [
+        "SGはステートレス、NACLはステートフル",
+        "SGはインスタンス等に付きステートフル。NACLはサブネットに付きステートレス",
+        "どちらも「拒否」ルールを細かく書くのが基本",
+        "NACLは戻り通信を自動許可する"
+      ],
+      a: 1,
+      exp: "SGはステートフル（戻り自動許可）で許可リスト中心。NACLはステートレスなので往復両方の許可が必要で、拒否ルールも書ける。"
+    }
+  ],
+  ch05: [
+    {
+      q: "EC2上のアプリがS3を読む。最も適切な認証はどれか。",
+      choices: [
+        "IAMユーザーのアクセスキーをアプリ設定に埋め込む",
+        "ルートユーザーのキーを環境変数に置く",
+        "EC2にIAMロールを付け、アプリはSDKのデフォルト認証連鎖を使う",
+        "バケットをパブリックにしてキーを不要にする"
+      ],
+      a: 2,
+      exp: "コンピュートからは長期キー禁止、ロール必須。キー埋め込みは試験でほぼ即不正解。"
+    },
+    {
+      q: "OrganizationsのSCPの性質として正しいものはどれか。",
+      choices: [
+        "SCPを付けると、そのアカウントに新しい許可が加算される",
+        "SCPは許可の上限（ガードレール）であり、IAMで許可されていてもSCPが拒否すれば使えない",
+        "SCPはルートユーザーにだけ効く",
+        "SCPは1アカウントにしか付けられない"
+      ],
+      a: 1,
+      exp: "SCPは最大権限を狭める。実際に使うには「SCPで禁止されていない」かつ「IAM等で許可されている」必要がある。"
+    }
+  ],
+  ch06: [
+    {
+      q: "HTTPパス /api と /img で別ターゲットグループへ振り分けたい。どれを選ぶか。",
+      choices: [
+        "Network Load Balancer",
+        "Application Load Balancer",
+        "Gateway Load Balancer",
+        "Route 53の単純ルーティングだけ"
+      ],
+      a: 1,
+      exp: "パス／ホストベースはL7のALB。NLBはL4、GWLBはアプライアンス挿入。"
+    },
+    {
+      q: "ステートレスなWeb、夜間はほぼゼロ、突発スパイクあり。コスト重視の計算資源はどれか。",
+      choices: [
+        "常時稼働の大きなオンデマンドEC2固定1台",
+        "ALB + Auto Scaling（必要ならスポット混在）またはLambda",
+        "専有ホストを3年RI",
+        "1つのAZの巨大インスタンス"
+      ],
+      a: 1,
+      exp: "変動負荷は水平スケールかサーバーレス。固定巨大1台はコストも可用性も弱い。"
+    }
+  ],
+  ch07: [
+    {
+      q: "アクセス頻度が予測できず、取り出し手数料を避けたいオブジェクト保管はどれか。",
+      choices: [
+        "S3 Glacier Deep Archive",
+        "S3 One Zone-IA",
+        "S3 Intelligent-Tiering",
+        "S3 Glacier Flexible Retrieval"
+      ],
+      a: 2,
+      exp: "不明・変動アクセス＋取り出し料なし＝Intelligent-Tiering（監視料はかかる）。Glacier系は取り出しや復元が絡む。"
+    },
+    {
+      q: "複数AZのLinux EC2が同じファイルを同時に読み書きする。どれか。",
+      choices: [
+        "EBS gp3を各EC2に1本",
+        "インスタンスストア",
+        "Amazon EFS",
+        "S3をローカルディスクとしてマウント（標準機能）"
+      ],
+      a: 2,
+      exp: "共有POSIXファイル＝EFS。EBSは基本1インスタンス（io1/io2のMulti-Attachは同一AZかつ制限あり）。WindowsならFSx。"
+    }
+  ],
+  ch08: [
+    {
+      q: "注文データ（強い整合性、結合、トランザクション）。読み取りが多い。適切な組み合わせはどれか。",
+      choices: [
+        "DynamoDBオンデマンドのみ",
+        "RDS/Aurora Multi-AZ ＋ 読み取りレプリカ",
+        "ElastiCache Memcachedを唯一の保存先",
+        "S3にJSONを置く"
+      ],
+      a: 1,
+      exp: "リレーショナル要件はRDS/Aurora。HAはMulti-AZ、読み取りスケールはレプリカ。キャッシュは補助。"
+    },
+    {
+      q: "セッション情報をマイクロ秒で読みたい。DynamoDBが本保存のとき追加するものはどれか。",
+      choices: [
+        "RDS Proxy",
+        "DAX",
+        "S3 Transfer Acceleration",
+        "EBS io2"
+      ],
+      a: 1,
+      exp: "DynamoDBの読み取り加速はDAX。RDS Proxyは接続プール。"
+    }
+  ],
+  ch09: [
+    {
+      q: "イベント駆動で数秒の画像サムネイル生成。運用負荷最小はどれか。",
+      choices: [
+        "常時EC2＋SQSポーリング自前実装",
+        "S3イベント → Lambda",
+        "EKSクラスタを常時3ノード",
+        "専用のOracleサーバ"
+      ],
+      a: 1,
+      exp: "短時間・イベント駆動はLambda。15分以内。コンテナが必要ならFargate。"
+    },
+    {
+      q: "GPUを使う機械学習コンテナを動かしたい。最も適切な選択はどれか。",
+      choices: [
+        "Fargateのみ（GPUは常に使える）",
+        "ECSまたはEKSのEC2起動タイプでGPUインスタンス",
+        "Lambda（15分制限を無視できる）",
+        "S3 Select"
+      ],
+      a: 1,
+      exp: "FargateのGPU対応は限定的で、試験の定番は「GPUや特殊インスタンス＝EC2起動タイプ」。Lambdaは15分と用途が違う。"
+    }
+  ],
+  ch10: [
+    {
+      q: "注文サービスが在庫・メール・分析の3つに同じイベントを届けたい。在庫は処理速度が追いつかないことがある。",
+      choices: [
+        "3サービスが同じRDSテーブルを直接更新",
+        "SNSトピックに配信し、在庫用はSQSを購読させるファンアウト",
+        "1つのLambdaが3つを同期呼び出し",
+        "Step Functionsは使えない"
+      ],
+      a: 1,
+      exp: "1対多はSNS。速度差・再試行が要る消費者にはSQSを挟む。試験の定番パターン。"
+    }
+  ],
+  ch11: [
+    {
+      q: "RTO数時間・RPO24時間程度、コスト最小のDRはどれか。",
+      choices: [
+        "2リージョンActive-Active",
+        "パイロットライト",
+        "バックアップ＆リストア（S3/AMI/スナップショット）",
+        "ウォームスタンバイと同等の常時フル稼働"
+      ],
+      a: 2,
+      exp: "RTO/RPOが緩いならバックアップ＆リストアが最安。厳しいほどパイロットライト→ウォームスタンバイ→マルチサイトと高くなる。"
+    }
+  ],
+  ch12: [
+    {
+      q: "世界のユーザーに静的サイトを低遅延で配り、S3はインターネットに公開したくない。",
+      choices: [
+        "S3をパブリックバケットにする",
+        "CloudFront ＋ OAC でS3はプライベート",
+        "各リージョンにEC2を手動配置",
+        "Route 53単純ルーティングのみ"
+      ],
+      a: 1,
+      exp: "静的配信の正解はCloudFront。オリジンのS3はOACでCloudFrontだけに読む許可。"
+    },
+    {
+      q: "オンプレとAWSを数日でつなぎ、帯域はベストエフォートでよい。最初の手段はどれか。",
+      choices: [
+        "Direct Connectの専用線開通を待つ以外にない",
+        "Site-to-Site VPN",
+        "Snowballでサーバごと送る",
+        "パブリックサブネットにオンプレ機器を置く"
+      ],
+      a: 1,
+      exp: "すぐつなぐならVPN。DXは工期がかかる。後からDX＋VPNの冗長化がよく出る。"
+    }
+  ],
+  ch13: [
+    {
+      q: "個人情報を含むS3オブジェクトをKMSで暗号化し、特定ロールだけに復号させたい。",
+      choices: [
+        "SSE-S3だけあればキーポリシーは不要",
+        "SSE-KMSを使い、キーポリシーとIAMの両方でそのロールを許可する",
+        "クライアント側暗号化だけが唯一の方法",
+        "バケットをパブリックにしTLSだけ使う"
+      ],
+      a: 1,
+      exp: "SSE-KMSではS3権限に加えKMSのDecrypt権限が要る。試験のひっかけ（S3は足りているのに403）。"
+    },
+    {
+      q: "公開WebへのSQLインジェクションと、AWSアカウント内の怪しいAPI呼び出しを同時に見たい。",
+      choices: [
+        "セキュリティグループのインバウンドだけ",
+        "WAF（ALBまたはCloudFront）と GuardDuty",
+        "Macieだけ",
+        "EBS暗号化だけ"
+      ],
+      a: 1,
+      exp: "HTTP層の攻撃はWAF。アカウント内の脅威検出はGuardDuty。MacieはS3の機密データ分類。"
+    }
+  ],
+  ch14: [
+    {
+      q: "「誰がIAMポリシーを変更したか」を後から調べたい。主に見るサービスはどれか。",
+      choices: [
+        "CloudWatch Metrics",
+        "CloudTrail",
+        "Trusted Advisorのコスト枠だけ",
+        "Athenaそのもの（ログなし）"
+      ],
+      a: 1,
+      exp: "API呼び出しの監査はCloudTrail。CloudWatchは性能・ログ、Configは設定ドリフト。"
+    },
+    {
+      q: "全アカウントで『SSH(22)を0.0.0.0/0に開けたSG』を継続検出したい。",
+      choices: [
+        "AWS Config ルール（＋必要なら Organizations 全体）",
+        "CloudFrontのキャッシュポリシー",
+        "DynamoDB TTL",
+        "Spot Fleet"
+      ],
+      a: 0,
+      exp: "設定の準拠チェックはConfig。組織全体ならConfigアグリゲータやControl Towerのガードレール。"
+    }
+  ],
+  ch15: [
+    {
+      q: "24時間ほぼ一定負荷の本番EC2、中断不可。3年使う。コスト最適はどれか。",
+      choices: [
+        "すべてスポット",
+        "オンデマンドのまま",
+        "Compute Savings Plans または Reserved Instances",
+        "毎週AMIを取り直すだけ"
+      ],
+      a: 2,
+      exp: "安定・中断不可はSP/RI。スポットは中断前提。"
+    }
+  ],
+  ch16: [
+    {
+      q: "オンプレの50TBファイルを数日でS3へ。回線は100Mbps程度。",
+      choices: [
+        "インターネット経由の通常アップロードのみ",
+        "AWS Snowball等のSnow Family",
+        "毎回小さなEBSスナップショット",
+        "Route 53"
+      ],
+      a: 1,
+      exp: "回線が細い大容量は物理デバイス（Snow）。数TBで回線に余裕があればDataSyncも候補。"
+    }
+  ],
+  ch17: [
+    {
+      q: "「HTTPヘッダを見てパスで振り分け」と「誰が昨日IAMを変えたか」の組み合わせはどれか。",
+      choices: [
+        "NLB と CloudWatch Metrics",
+        "ALB と CloudTrail",
+        "GWLB と Macie",
+        "NAT Gateway と Athenaだけ"
+      ],
+      a: 1,
+      exp: "L7の中身を見るのはALB。APIの監査ログはCloudTrail。"
+    }
+  ]
+};
+</script>
+<script>(() => {
+  const lessons = [
+    {
+      id: "ch00",
+      phase: "オリエンテーション",
+      title: "この教材で、何をどの順番で学ぶのか",
+      question: "AWSを知らない状態から、どうすれば設計問題を解けるようになるのでしょうか。",
+      goals: [
+        "SAA-C03が暗記試験ではなく、要件に合う設計を選ぶ試験だと説明できる",
+        "この教材で作るシステムと、各章のつながりを把握する",
+        "説明・操作・問題演習を使った学習方法を理解する"
+      ],
+      body: `
+        <h3>この教材では、ひとつの会社を育てていきます</h3>
+        <p>あなたは、小さなネットショップ「Sora Shop」のインフラ担当になりました。最初は1台のサーバーで商品を販売します。しかし利用者が増えるにつれて、「アクセスが集中すると遅い」「サーバーが止まると販売できない」「顧客情報を安全に扱いたい」といった課題が生まれます。</p>
+        <p>各章では、このショップにAWSの仕組みを一つずつ追加します。ネットワークを作り、権限を守り、サーバーを増やし、データを適切な場所へ保存します。最後には、障害や災害にも耐え、費用も説明できる構成へ育てます。サービス名をばらばらに暗記するのではなく、<strong>なぜそのサービスが必要になったのか</strong>を物語の中で理解してください。</p>
+
+        <h3>学習は5つの段階で進みます</h3>
+        <div class="learning-roadmap">
+          <div><b>1. 地図を持つ</b><span>AWSの範囲、リージョン、AZ</span></div>
+          <div><b>2. 土台を作る</b><span>IP、VPC、IAM</span></div>
+          <div><b>3. 部品を選ぶ</b><span>計算、保存、DB、連携</span></div>
+          <div><b>4. 壊れ方を考える</b><span>可用性、DR、セキュリティ</span></div>
+          <div><b>5. 制約で判断する</b><span>性能、運用負荷、コスト</span></div>
+        </div>
+
+        <h3>各章の読み方</h3>
+        <p>最初に「今回解決する問題」と「学習目標」を確認します。本文では、前章までに作った構成に新しい要素を追加します。続く操作演習で挙動を確かめ、最後に<strong>その章で説明した範囲だけ</strong>を確認問題として出題します。問題に間違えても、解説を読んで理由を説明できれば学習は成功です。</p>
+        <div class="callout ok"><strong>用語の調べ方</strong>オレンジ色の点線が付いた語句にカーソルを合わせると、短い補足が表示されます。本文の流れを止めずに意味を確認できます。</div>
+      `,
+      recap: ["ひとつのECサイトを段階的に改善する", "サービス名より、必要になった理由を理解する", "各章の問題は学習後に解く"],
+      next: "次章では、試験の全体像とAWSのデータセンター構造を学びます。"
+    },
+    {
+      id: "ch01",
+      phase: "第1部：クラウドの地図",
+      title: "SAA試験とAWSの世界",
+      question: "Sora ShopをAWSへ移す前に、AWSは世界をどのように分けているのでしょうか。",
+      goals: [
+        "SAA-C03の4ドメインと試験形式を説明できる",
+        "リージョン、AZ、エッジロケーションの違いを説明できる",
+        "責任共有モデルでAWSと利用者の担当を切り分けられる"
+      ],
+      body: `
+        <h3>試験は「最適な設計」を選ぶ</h3>
+        <p>AWS Certified Solutions Architect – Associate（現行コード <strong>SAA-C03</strong>）は、AWSサービスの名前だけを問う試験ではありません。問題文には「停止時間は短くしたい」「運用担当者は少ない」「費用を最小化したい」といった条件が書かれます。複数の実現方法から、条件をすべて満たす設計を選びます。</p>
+        <p>試験は65問・130分で、択一または複数選択です。50問が採点対象、15問は将来の問題を評価する未採点問題ですが、受験者には区別できません。合格基準は100〜1,000のスケールスコアで720です。出題領域は、セキュアな設計30%、回復力のある設計26%、高性能な設計24%、コスト最適化20%です。</p>
+
+        <h3>リージョンは国や地域、AZは独立した拠点</h3>
+        <p><span class="tip" data-term="リージョン">リージョン</span>は、東京や大阪など地理的に離れたAWSの運用地域です。利用者との距離、法令、災害対策を考えて選びます。1つのリージョンには複数の<span class="tip" data-term="AZ">アベイラビリティーゾーン（AZ）</span>があります。AZは電源やネットワークが独立しているため、2つ以上のAZへシステムを分けると、1か所の障害に耐えやすくなります。</p>
+        <p><span class="tip" data-term="エッジロケーション">エッジロケーション</span>は、利用者の近くでコンテンツ配信や名前解決を行う拠点です。リージョンにアプリ本体を置き、エッジから画像などを届けると、世界中の利用者が待つ時間を短くできます。</p>
+
+        <h3>安全性はAWSだけに任せられない</h3>
+        <p><span class="tip" data-term="責任共有モデル">責任共有モデル</span>では、建物、物理サーバー、仮想化基盤など「クラウドそのもの」をAWSが守ります。一方、利用者はデータ、アクセス権、ネットワーク設定、EC2のゲストOSなど「クラウドの中で作ったもの」を守ります。マネージドサービスを選ぶほどAWSの担当範囲は広がりますが、データの公開範囲や権限設定は利用者の責任として残ります。</p>
+        <div class="lab"><div class="lab-head"><h4>責任共有を仕分ける</h4><span class="lab-note">予想してから項目を押してください</span></div><div id="lab-shared"></div></div>
+      `,
+      recap: ["現行試験はSAA-C03、65問・130分・合格スコア720", "AZを分けると1拠点の障害へ備えられる", "設定とデータの安全性は利用者の責任"],
+      next: "AWS内にネットワークを作るため、まずIPアドレスと通信の基礎を学びます。",
+      quiz: "v2ch01"
+    },
+    {
+      id: "ch02",
+      phase: "第2部：ネットワークの土台",
+      title: "IPアドレスから理解するネットワーク",
+      question: "サーバー同士は、相手をどのように見つけて通信するのでしょうか。",
+      goals: [
+        "IPアドレス、ポート、DNSの役割を日常の例で説明できる",
+        "CIDRの数字とネットワークの広さの関係を理解する",
+        "パブリックIPとプライベートIPを区別できる"
+      ],
+      body: `
+        <h3>通信には「住所」と「部屋番号」が必要です</h3>
+        <p>ネットワークを町に例えると、IPアドレスは建物の住所です。インターネット上で重複しない住所がパブリックIP、会社やVPCの内部だけで使う住所がプライベートIPです。<code>10.0.0.0/8</code>、<code>172.16.0.0/12</code>、<code>192.168.0.0/16</code>などが代表的なプライベート範囲です。</p>
+        <p>ポート番号は建物の中の部屋番号です。同じサーバーでも、HTTPSは443、SSHは22、MySQLは3306というように用途ごとに入口が違います。安全な設計では、必要な相手から必要なポートへの通信だけを許可します。</p>
+
+        <h3>CIDRは住所の範囲を表します</h3>
+        <p><span class="tip" data-term="CIDR">CIDR</span>の<code>/16</code>や<code>/24</code>は、住所のどこまでがネットワークを示す共通部分かを表します。数字が大きいほど共通部分が長く、利用できる住所は少なくなります。たとえば<code>/24</code>は256個のアドレスを含みます。AWSでは各サブネットの先頭4個と末尾1個が予約されるため、実際にリソースへ割り当てられる数は251個です。</p>
+        <div class="lab"><div class="lab-head"><h4>CIDRの広さを変える</h4><span class="lab-note">スライダーを動かします</span></div><div id="lab-cidr"></div></div>
+
+        <h3>DNSは名前から住所を引く電話帳です</h3>
+        <p>利用者はIPアドレスではなく<code>shop.example.com</code>のような名前を使います。DNSは名前に対応するIPアドレスやロードバランサーを返します。AWSの<span class="tip" data-term="Route 53">Route 53</span>は、通常の名前解決に加えて、障害時に正常なシステムだけを返す役割も持ちます。</p>
+        <div class="callout exam"><strong>試験での読み方</strong>「どの相手から、どのポートへ、どの経路で通信するか」を図にします。ネットワーク問題はサービス名より、パケットの通り道を追うことが重要です。</div>
+      `,
+      recap: ["IPは住所、ポートは部屋番号、DNSは電話帳", "CIDRの数字が大きいほど範囲は狭い", "プライベートIPはインターネットから直接届かない"],
+      next: "この知識を使って、Sora Shop専用の仮想ネットワークであるVPCを作ります。",
+      quiz: "v2ch02"
+    },
+    {
+      id: "ch03",
+      phase: "第2部：ネットワークの土台",
+      title: "VPCに安全な3層ネットワークを作る",
+      question: "Webサーバー、アプリ、DBをどこへ置けば、外部公開と安全性を両立できるでしょうか。",
+      goals: [
+        "VPC、サブネット、ルートテーブル、IGW、NATの役割を説明できる",
+        "パブリックサブネットとプライベートサブネットを判定できる",
+        "セキュリティグループとNACLの違いを説明できる",
+        "S3用VPCエンドポイントを選ぶ理由を理解する"
+      ],
+      body: `
+        <h3>VPCはAWS上に作る専用ネットワークです</h3>
+        <p><span class="tip" data-term="VPC">VPC</span>を作るときは、最初にCIDRを決めます。たとえば<code>10.0.0.0/16</code>を選び、その中を複数の<span class="tip" data-term="サブネット">サブネット</span>へ分けます。サブネットは必ず1つのAZに属します。高可用な構成では、同じ役割のサブネットを2つ以上のAZに作ります。</p>
+
+        <h3>公開か非公開かは、ルートで決まります</h3>
+        <p><span class="tip" data-term="ルートテーブル">ルートテーブル</span>は通信の道案内です。インターネット宛ての<code>0.0.0.0/0</code>が<span class="tip" data-term="IGW">インターネットゲートウェイ</span>を向くサブネットは、パブリックサブネットになり得ます。外部公開するALBやNAT Gatewayを置きます。</p>
+        <p>アプリやDBはプライベートサブネットに置き、インターネットから直接到達できないようにします。アプリが更新ファイルを取得するなど外向き通信だけ必要な場合は、パブリックサブネットの<span class="tip" data-term="NATゲートウェイ">NAT Gateway</span>を経由します。NATは外から始まる接続をアプリへ通しません。</p>
+
+        <h3>通信の許可は二つの層で確認します</h3>
+        <p><span class="tip" data-term="セキュリティグループ">セキュリティグループ</span>はEC2やALBなどに付けるステートフルなファイアウォールです。許可した通信の戻りは自動的に通ります。NACLはサブネット境界のステートレスなフィルターなので、往路と復路の両方を明示的に許可する必要があります。通常はSGを中心に設計し、NACLはサブネット単位の追加防御として使います。</p>
+
+        <h3>AWSサービスへの専用道路を使う</h3>
+        <p>プライベートサブネットからS3へ大量データを送るとき、NATを経由するとNATの処理料金が発生します。S3とDynamoDBにはゲートウェイ型<span class="tip" data-term="VPCエンドポイント">VPCエンドポイント</span>を使えます。インターネットを通らず、NAT料金も避けられます。その他の多くのAWSサービスには、ENIを使うインターフェイス型エンドポイント（PrivateLink）を選びます。</p>
+        <div class="lab"><div class="lab-head"><h4>パケットの経路を確認する</h4><span class="lab-note">4種類の通信を順に押します</span></div><div id="lab-vpc"></div></div>
+        <div class="lab"><div class="lab-head"><h4>高可用なWeb構成を組む</h4><span class="lab-note">要件に合う部品だけを選びます</span></div><div id="lab-architect"></div></div>
+      `,
+      recap: ["公開・非公開は名前ではなくルートで決まる", "SGはステートフル、NACLはステートレス", "S3への私的で安価な経路はゲートウェイ型VPCE"],
+      next: "ネットワークを作ったので、次は誰が操作できるかをIAMで決めます。",
+      quiz: "v2ch03"
+    },
+    {
+      id: "ch04",
+      phase: "第3部：安全な土台",
+      title: "IAMで人とシステムの権限を守る",
+      question: "運用担当者とEC2へ、必要な操作だけを安全に許可するにはどうすればよいでしょうか。",
+      goals: [
+        "ユーザー、グループ、ロール、ポリシーの関係を説明できる",
+        "長期アクセスキーよりIAMロールを選ぶ理由を説明できる",
+        "明示的DenyとSCPの働きを理解する",
+        "社員、ワークロード、アプリ利用者の認証サービスを使い分ける"
+      ],
+      body: `
+        <h3>認証と認可を分けて考えます</h3>
+        <p>認証は「あなたは誰か」を確認すること、認可は「何をしてよいか」を決めることです。<span class="tip" data-term="IAM">IAM</span>では、ユーザーやロールという主体へ、<span class="tip" data-term="ポリシー">ポリシー</span>という許可文書を関連付けます。ポリシーにはEffect（許可か拒否）、Action（操作）、Resource（対象）などをJSONで記述します。</p>
+        <p><span class="tip" data-term="最小権限">最小権限</span>とは、仕事に必要な操作と対象だけを許可することです。たとえば画像処理EC2には、特定のS3バケットから読む権限だけを与えます。すべての操作を表す<code>*</code>を安易に使いません。</p>
+
+        <h3>人と機械では、身分の渡し方が違います</h3>
+        <p>社員にはIAM Identity Centerから職務に応じたロールへ入ってもらう方法が推奨されます。ルートユーザーは日常作業に使わず、MFAを有効にして厳重に保管します。EC2、Lambda、ECSなどのワークロードには<span class="tip" data-term="ロール">IAMロール</span>を付けます。STSが有効期限の短い認証情報を自動発行するため、ソースコードへ長期アクセスキーを保存する必要がありません。</p>
+        <p>ショップの顧客ログインにはCognitoを使います。社員のAWS操作はIdentity Center、AWS内のプログラムはロール、アプリの一般利用者はCognito、と対象者で分けると混乱しません。</p>
+
+        <h3>複数のポリシーをまとめて評価します</h3>
+        <p>同じ操作にAllowとDenyがある場合、明示的なDenyが優先されます。S3でKMS暗号化したオブジェクトを読むには、S3の読み取り許可だけでなくKMSキー側の復号許可も必要です。アクセスエラーでは「どの門で拒否されたか」を順に確認します。</p>
+        <p><span class="tip" data-term="Organizations">AWS Organizations</span>の<span class="tip" data-term="SCP">SCP</span>は、組織やアカウントの最大権限を制限するガードレールです。SCP自体は権限を与えません。SCPで禁止されておらず、IAMなどで許可されて初めて操作できます。</p>
+        <div class="lab"><div class="lab-head"><h4>IAMの評価順を試す</h4><span class="lab-note">Denyの有無を切り替えます</span></div><div id="lab-iam"></div></div>
+      `,
+      recap: ["社員はIdentity Center、ワークロードはロール、顧客はCognito", "明示的DenyはAllowより強い", "SCPは権限を与えず、許可の上限を決める"],
+      next: "安全なネットワークと権限が整いました。次はアプリを動かす計算サービスを選びます。",
+      quiz: "v2ch04"
+    },
+    {
+      id: "ch05",
+      phase: "第4部：アプリを動かす",
+      title: "EC2・負荷分散・Auto Scaling",
+      question: "利用者が急増しても止まらず、夜間には費用を抑える計算基盤をどう作るのでしょうか。",
+      goals: [
+        "EC2のインスタンスファミリーと購入方式を要件から選べる",
+        "ALB、NLB、GWLBを用途で使い分けられる",
+        "水平スケールとステートレス設計の関係を説明できる",
+        "Auto Scalingが可用性とコストの両方に効く理由を理解する"
+      ],
+      body: `
+        <h3>EC2は必要な性能の仮想サーバーです</h3>
+        <p><span class="tip" data-term="EC2">EC2</span>では、CPU・メモリ・ネットワークの組み合わせをインスタンスタイプとして選びます。Mはバランス型、CはCPU処理、Rはメモリ利用、Tは一時的なバーストに向きます。最初から巨大な1台を選ぶのではなく、CloudWatchの実測を見て適正化します。</p>
+        <p>短期間や予測不能な負荷はオンデマンド、1〜3年安定して使う基礎部分はSavings PlansやReserved Instances、中断されても再実行できるバッチはSpotが候補です。Spotは安価ですが、2分前の通知で回収される可能性があるため、本番の唯一のサーバーにはできません。</p>
+
+        <h3>1台を大きくするより、複数台へ分けます</h3>
+        <p><span class="tip" data-term="水平スケール">水平スケール</span>は、同じ役割のサーバー台数を増やす方法です。アプリがログイン状態をEC2のメモリだけに持つと、次のアクセスが別のEC2へ届いたときに状態を失います。セッションをDynamoDBやElastiCacheへ置く<span class="tip" data-term="ステートレス">ステートレス設計</span>にすると、どのEC2でも処理できます。</p>
+        <p>ALBはHTTP/HTTPSの内容を見て、ホスト名やパスごとに振り分けます。NLBはTCP/UDPを低遅延で処理し、固定IPが必要な場合にも向きます。GWLBは仮想ファイアウォールなどの検査装置を通信経路へ挿入します。</p>
+
+        <h3>Auto Scalingは台数と健康状態を管理します</h3>
+        <p>Auto Scaling Groupは、CPU使用率やリクエスト数などを基に台数を増減します。最低台数を複数AZに分散しておけば、1台や1AZが故障しても新しいEC2を起動できます。起動テンプレートとユーザーデータを使い、同じ設定のサーバーを自動で再作成できるようにします。</p>
+        <div class="lab"><div class="lab-head"><h4>要件からロードバランサーを選ぶ</h4></div><div class="lab-controls" id="lab-elb"></div></div>
+      `,
+      recap: ["EC2の種類は負荷の性質、購入方式は利用期間と中断可否で選ぶ", "Webの内容で振り分けるのはALB", "ステートレス化すると複数台へ安全に水平スケールできる"],
+      next: "アプリを動かせるようになったので、画像やディスク、共有ファイルの保存先を選びます。",
+      quiz: "v2ch05"
+    },
+    {
+      id: "ch06",
+      phase: "第5部：データを保存する",
+      title: "S3・EBS・EFSをデータの形から選ぶ",
+      question: "商品画像、EC2のディスク、複数台で使う共有ファイルは、同じ場所へ保存してよいのでしょうか。",
+      goals: [
+        "オブジェクト、ブロック、ファイルストレージを区別できる",
+        "S3ストレージクラスをアクセス頻度と復元時間から選べる",
+        "バージョニング、ライフサイクル、レプリケーションの役割を説明できる",
+        "EBS、EFS、FSxの用途を比較できる"
+      ],
+      body: `
+        <h3>データの使い方によって保存方式が変わります</h3>
+        <p>S3はオブジェクトストレージです。ファイル本体とメタデータを、世界で一意の名前を持つバケットへ保存し、APIで読み書きします。容量を事前に用意する必要がなく、商品画像、バックアップ、ログ、データレイクに向きます。1オブジェクトは最大5TBで、設計耐久性は99.999999999%です。</p>
+        <p><span class="tip" data-term="EBS">EBS</span>はEC2に接続するブロックストレージで、OSやDBのディスクとして使います。基本的に1つのAZに属するため、別AZへ移すときはスナップショットから復元します。一般用途はgp3、高いIOPSが必要ならio2、連続した大容量処理はst1が候補です。</p>
+        <p><span class="tip" data-term="EFS">EFS</span>は複数AZのLinuxサーバーから同時にマウントできるNFSファイルシステムです。WindowsのSMB共有にはFSx for Windows File Server、高性能計算にはFSx for Lustreを選びます。</p>
+
+        <h3>S3は「いつ、どれだけ読むか」でクラスを選びます</h3>
+        <p>頻繁に読むデータはStandard、頻度が予測できない場合はIntelligent-Tiering、低頻度だがすぐ取り出したい場合はStandard-IAです。再作成可能で1AZの損失を許容できるならOne Zone-IAを検討できます。長期保存はGlacier系で、即時取得ならInstant Retrieval、数分〜時間待てるならFlexible Retrieval、年単位の保管で数時間待てるならDeep Archiveです。</p>
+        <p>IAやGlacierには最低保存期間と取り出し料金があります。単純に1GB当たりの保管料だけを比べず、アクセス回数、オブジェクトサイズ、復元時間を確認します。</p>
+        <div class="lab"><div class="lab-head"><h4>利用条件からS3クラスを選ぶ</h4><span class="lab-note">各シナリオを押します</span></div><div class="lab-controls" id="lab-s3"></div><div class="card" id="s3-ans">シナリオを選んでください。</div></div>
+
+        <h3>消失と誤操作へ備えます</h3>
+        <p>バージョニングは上書き前の版を残し、誤削除から戻せるようにします。ライフサイクルは古い版やログを安価なクラスへ移動し、期限後に削除します。CRRは別リージョン、SRRは同一リージョンへ複製します。改ざんを防ぐ必要がある監査データにはObject Lockを使用します。</p>
+      `,
+      recap: ["画像やバックアップはS3、EC2のディスクはEBS、Linux共有はEFS", "S3クラスは頻度・復元時間・最低期間で選ぶ", "誤操作はバージョニング、長期コストはライフサイクル"],
+      next: "ファイルの保存先が決まったので、注文や会員情報を管理するデータベースを選びます。",
+      quiz: "v2ch06"
+    },
+    {
+      id: "ch07",
+      phase: "第5部：データを保存する",
+      title: "RDS・Aurora・DynamoDBとキャッシュ",
+      question: "注文、商品カタログ、セッション情報では、必要なデータベースがどう違うのでしょうか。",
+      goals: [
+        "リレーショナルDBとNoSQLをアクセスパターンから選べる",
+        "RDS Multi-AZと読み取りレプリカの目的を区別できる",
+        "AuroraとDynamoDBの拡張機能を要件に結び付けられる",
+        "ElastiCache、DAX、RDS Proxyの役割を区別できる"
+      ],
+      body: `
+        <h3>最初に「どのように読むか」を決めます</h3>
+        <p>注文と顧客を結合し、複数の更新を一つの取引として成功または失敗させたい場合は、リレーショナルDBが向きます。<span class="tip" data-term="RDS">RDS</span>はMySQL、PostgreSQLなどの運用をAWSが管理します。バックアップ、パッチ、監視を自動化し、利用者はスキーマとクエリに集中できます。</p>
+        <p>キーを指定して1件を高速に取得し、利用者の増加に合わせて大規模に拡張したい商品カタログやセッションには<span class="tip" data-term="DynamoDB">DynamoDB</span>が向きます。テーブル結合を前提にせず、先にアクセスパターンを決めてパーティションキーを設計します。</p>
+
+        <h3>可用性と性能の複製を混同しません</h3>
+        <p>RDS Multi-AZは、別AZへ同期的にスタンバイを維持し、障害時に自動フェイルオーバするための機能です。通常、スタンバイを読み取り処理には使いません。一方、読み取りレプリカは非同期で複製し、参照処理を分散する性能機能です。必要なら昇格できますが、Multi-AZと同じ自動HA機能ではありません。</p>
+        <p><span class="tip" data-term="Aurora">Aurora</span>はMySQL/PostgreSQL互換で、ストレージを3AZに6コピーし、自動拡張します。最大15の読み取りレプリカ、リージョン間のGlobal Database、変動負荷向けServerless v2を利用できます。</p>
+
+        <h3>キャッシュはDBの代わりではなく、前段です</h3>
+        <p>繰り返し読む結果をElastiCacheへ置くと、DBへのアクセスと応答時間を減らせます。永続化や複製、複雑なデータ型が必要ならValkey/Redis OSS、単純な分散キャッシュならMemcachedです。DAXはDynamoDB専用のインメモリキャッシュです。RDS Proxyはキャッシュではなく、Lambdaなどから急増するDB接続をプールします。</p>
+        <div class="callout exam"><strong>問題文の順番</strong>データ構造 → 読み書きの量 → 可用性 → 運用負荷 → コストの順に読みます。「NoSQLの方が新しいから」では選びません。</div>
+      `,
+      recap: ["結合と取引はRDS/Aurora、キー中心の巨大スケールはDynamoDB", "Multi-AZはHA、読み取りレプリカは参照性能", "DAXはDynamoDBキャッシュ、RDS Proxyは接続プール"],
+      next: "主要データを保存できました。次はサーバー管理を減らすLambdaとコンテナを学びます。",
+      quiz: "v2ch07"
+    },
+    {
+      id: "ch08",
+      phase: "第6部：処理を疎結合にする",
+      title: "Lambda・コンテナ・イベント連携",
+      question: "画像処理や注文後の通知を、常時稼働サーバーなしで実行できるでしょうか。",
+      goals: [
+        "Lambdaが適する処理と15分制限を説明できる",
+        "ECS、EKS、Fargateの関係を説明できる",
+        "SQS、SNS、EventBridge、Step Functionsを使い分けられる",
+        "疎結合が障害と負荷変動に強い理由を理解する"
+      ],
+      body: `
+        <h3>短いイベント処理はLambdaへ移します</h3>
+        <p><span class="tip" data-term="Lambda">Lambda</span>は、リクエストやイベントが来たときだけ関数を実行します。サーバーのOS管理がなく、実行回数と実行時間に応じて課金されます。S3へ商品画像が追加されたらサムネイルを作る、API Gatewayから注文を受ける、といった短い処理に向きます。1回の実行は最大15分です。</p>
+        <p>起動されていない環境を準備するコールドスタートがあり、一定の低遅延が必要ならProvisioned Concurrencyを検討します。VPC内のRDSへ接続する場合はRDS Proxyで接続数の急増を抑えます。</p>
+
+        <h3>コンテナは実行環境をまとめて運びます</h3>
+        <p><span class="tip" data-term="ECS">ECS</span>はAWS独自のコンテナ管理、<span class="tip" data-term="EKS">EKS</span>はKubernetesのマネージドサービスです。既存のKubernetes資産や互換性が必要ならEKS、AWS上で単純に運用するならECSが選びやすいでしょう。どちらも実行基盤にEC2または<span class="tip" data-term="Fargate">Fargate</span>を使えます。FargateではEC2ノードの管理が不要です。</p>
+
+        <h3>同期呼び出しの鎖を切ります</h3>
+        <p>注文APIがメール処理の終了を待つ構成では、メール側の障害が注文受付まで止めます。SQSへメッセージを置けば、注文APIは先に応答し、メール処理は自分の速度で取り出せます。これが<span class="tip" data-term="疎結合">疎結合</span>です。標準キューは少なくとも1回配信なので、処理側を冪等にします。順序と重複排除が必要ならFIFOを選びます。繰り返し失敗したメッセージはDLQへ移します。</p>
+        <p>SNSは1つのメッセージを複数の購読者へプッシュします。EventBridgeはイベント内容の規則でAWSサービスやSaaSのイベントを振り分けます。Step Functionsは、分岐、待機、再試行を含む一連の処理を状態機械として管理します。</p>
+        <div class="lab"><div class="lab-head"><h4>要件に合う連携方法を比較する</h4></div><div id="lab-msg"></div></div>
+      `,
+      recap: ["15分以内のイベント処理はLambdaの候補", "FargateはECS/EKSのサーバー管理を減らす実行基盤", "待ち行列はSQS、一斉通知はSNS、規則振り分けはEventBridge"],
+      next: "構成要素を独立させたので、次は実際に障害を起こし、回復方法を設計します。",
+      quiz: "v2ch08"
+    },
+    {
+      id: "ch09",
+      phase: "第7部：壊れても続ける",
+      title: "高可用性と災害復旧",
+      question: "EC2、AZ、リージョンが停止したとき、どこまで早く戻す必要があるでしょうか。",
+      goals: [
+        "可用性、耐障害性、耐久性の違いを説明できる",
+        "RTOとRPOからDR方式を選べる",
+        "4つのDR戦略をコストと復旧速度で並べられる",
+        "単一障害点を見つけて複数AZ構成へ直せる"
+      ],
+      body: `
+        <h3>「何が壊れるか」を先に決めます</h3>
+        <p>EC2 1台の故障にはAuto Scaling、AZ障害には複数AZ、リージョン全体の災害には別リージョンが必要です。すべてを最初から2リージョンで常時稼働させると高額になるため、事業が許容できる停止時間とデータ損失から設計します。</p>
+        <p><span class="tip" data-term="RTO">RTO</span>は障害発生からサービスを復旧するまでの目標時間です。<span class="tip" data-term="RPO">RPO</span>は、どの時点までデータを戻せればよいか、つまり許容するデータ損失時間です。RTO 1時間・RPO 5分なら、1時間以内に復旧し、最大5分前までのデータを保持する設計が必要です。</p>
+
+        <h3>DRは速いほど高くなります</h3>
+        <p>バックアップ＆リストアは最安ですが、資源を作り直すためRTOが長くなります。パイロットライトはDBなど中心部だけを別リージョンで動かします。ウォームスタンバイは縮小版のシステムを常時稼働し、障害時に拡大します。マルチサイトActive/Activeは両方で本番処理するため最速ですが、最も高額で設計も複雑です。</p>
+        <div class="lab"><div class="lab-head"><h4>AZ障害を発生させる</h4></div><div id="lab-fail"></div></div>
+        <div class="lab"><div class="lab-head"><h4>RTOに合わせてDR方式を変える</h4></div><div id="lab-dr"></div></div>
+
+        <h3>データごとに復旧方法を持ちます</h3>
+        <p>S3はバージョニングとレプリケーション、EBSはスナップショットとリージョン間コピー、RDSは自動バックアップとスナップショット、DynamoDBはPoint-in-Time Recoveryを使えます。AWS Backupを使うと、複数サービスとアカウントのバックアップ方針を集約できます。バックアップは作るだけでなく、復元テストまで行います。</p>
+      `,
+      recap: ["障害範囲はインスタンス、AZ、リージョンの順に広がる", "RTOは復旧時間、RPOは許容データ損失", "DRはBackup/Restore→Pilot Light→Warm Standby→Active/Activeの順に速く高い"],
+      next: "リージョン内の障害へ備えました。次は世界の利用者とオンプレミスをAWSへつなぎます。",
+      quiz: "v2ch09"
+    },
+    {
+      id: "ch10",
+      phase: "第8部：世界とつなぐ",
+      title: "Route 53・CloudFront・ハイブリッド接続",
+      question: "世界中へ速く配信し、会社のデータセンターとも安全につなぐには何を使うのでしょうか。",
+      goals: [
+        "Route 53の主要ルーティングポリシーを要件から選べる",
+        "CloudFrontとGlobal Acceleratorの違いを説明できる",
+        "VPNとDirect Connectを速度、安定性、導入時間で比較できる",
+        "VPC PeeringとTransit Gatewayを接続数から選べる"
+      ],
+      body: `
+        <h3>DNSで正常な入口を案内します</h3>
+        <p>Route 53の単純ルーティングは通常の1つの宛先、加重ルーティングは新旧環境へ90%と10%のように分けるカナリアリリースに使います。レイテンシルーティングは利用者から応答が速いリージョン、フェイルオーバーはヘルスチェックに基づく主系・待機系の切り替えです。地理的ルーティングは国や地域の規則で応答を変えます。</p>
+
+        <h3>コンテンツは利用者の近くへ置きます</h3>
+        <p><span class="tip" data-term="CloudFront">CloudFront</span>は、S3やALBをオリジンとして、エッジロケーションにコンテンツをキャッシュします。画像、動画、Webページだけでなく動的コンテンツの経路最適化にも利用できます。S3オリジンはOACを使い、CloudFrontからだけ読める非公開バケットにします。WAFをCloudFrontへ関連付けると、エッジでWeb攻撃を遮断できます。</p>
+        <p>Global Acceleratorはキャッシュではありません。固定されたエニーキャストIPからAWSのグローバルネットワークへ入り、TCP/UDP通信を正常なリージョンへ導きます。固定IP、非HTTP、リージョンフェイルオーバーが条件なら候補です。</p>
+
+        <h3>オンプレミスとは暗号化回線か専用線でつなぎます</h3>
+        <p>Site-to-Site VPNはインターネット上に暗号化トンネルを作るため、短期間で導入できます。帯域と遅延はインターネットに影響されます。Direct Connectは専用接続で、安定した帯域と低いデータ転送料を得られますが、開通に時間がかかります。DX自体は暗号化を保証しないため、機密要件ではVPNを重ねることがあります。</p>
+        <p>少数VPCの1対1接続はVPC Peeringです。推移的ルーティングはないため、VPCが増えると接続が複雑になります。多数のVPCとオンプレミスを中央ハブへ集める場合はTransit Gatewayを使います。</p>
+      `,
+      recap: ["HTTPコンテンツのキャッシュはCloudFront、固定IPと非HTTPの経路最適化はGlobal Accelerator", "すぐ始める暗号化接続はVPN、安定した専用接続はDX", "多数VPCのハブはTransit Gateway"],
+      next: "外部との接点が増えたので、暗号化・攻撃防御・脅威検出を重ねます。",
+      quiz: "v2ch10"
+    },
+    {
+      id: "ch11",
+      phase: "第9部：守り、観測する",
+      title: "暗号化・防御・監査・監視",
+      question: "攻撃を防ぎ、問題が起きたときに誰が何をしたか追跡するにはどうすればよいでしょうか。",
+      goals: [
+        "保管時暗号化と転送時暗号化を区別できる",
+        "WAF、Shield、GuardDuty、Macie、Inspectorを使い分けられる",
+        "CloudWatch、CloudTrail、Configの役割を区別できる",
+        "Secrets ManagerとParameter Storeを選び分けられる"
+      ],
+      body: `
+        <h3>データは保管中と通信中の両方を守ります</h3>
+        <p>保管時暗号化ではKMSが鍵の作成、利用、監査を管理し、S3、EBS、RDSなどと統合します。SSE-KMSで暗号化したS3オブジェクトを読むには、S3権限に加えてKMSの復号権限が必要です。厳格な規制で専用HSMが必要ならCloudHSMを検討します。</p>
+        <p>転送時暗号化にはTLSを使います。ACMはALBやCloudFrontに設定する証明書の発行と更新を管理します。DBパスワードなどはSecrets Managerへ保存し、自動ローテーションします。一般の設定値や安価な秘密保存にはSystems Manager Parameter Storeが使えます。</p>
+
+        <h3>攻撃の種類ごとにサービスを分けます</h3>
+        <p>Shield Standardは一般的なDDoS防御を自動提供します。Shield Advancedは大規模攻撃への追加保護と専門支援を提供します。WAFはHTTPの内容を調べ、SQLインジェクション、XSS、悪意あるボットを規則で遮断します。セキュリティグループはIPとポートを制御しますが、HTTP本文までは判断しません。</p>
+        <p>GuardDutyはCloudTrail、VPC Flow Logs、DNSログなどから脅威を検出します。MacieはS3内の個人情報を発見・分類します。InspectorはEC2、コンテナイメージ、Lambdaなどの脆弱性を評価します。Security Hubは各サービスの検出結果を集約します。</p>
+
+        <h3>「性能」「操作」「設定」を別々に記録します</h3>
+        <p><span class="tip" data-term="CloudWatch">CloudWatch</span>はCPU使用率、リクエスト数、ログ、アラームなど、システムの現在の状態を観測します。<span class="tip" data-term="CloudTrail">CloudTrail</span>は、誰がいつどのAPIを呼んだかを監査します。<span class="tip" data-term="Config">AWS Config</span>はリソース設定の履歴を保存し、「SSHを全世界へ公開していないか」などの準拠状態を評価します。</p>
+        <div class="callout exam"><strong>覚え方</strong>遅い原因を調べるならCloudWatch、削除した人物を調べるならCloudTrail、設定違反を継続確認するならConfigです。</div>
+      `,
+      recap: ["保管時はKMS、転送時はTLS/ACM", "Web攻撃はWAF、DDoSはShield、脅威検出はGuardDuty", "現在はCloudWatch、操作履歴はCloudTrail、設定準拠はConfig"],
+      next: "安全に運用できる構成になりました。次は同じ要件を、より少ない費用で満たします。",
+      quiz: "v2ch11"
+    },
+    {
+      id: "ch12",
+      phase: "第10部：費用を説明する",
+      title: "コスト最適化を設計判断にする",
+      question: "単に安いサービスを選ぶのではなく、必要な品質を保って費用を下げるには何を見るのでしょうか。",
+      goals: [
+        "固定負荷と変動負荷でEC2購入方式を選べる",
+        "ストレージ、DB、ネットワークの主要コスト削減策を説明できる",
+        "Budgets、Cost Explorer、CURの用途を区別できる",
+        "運用負荷もコストとして考えられる"
+      ],
+      body: `
+        <h3>最適化は、利用状況を測るところから始まります</h3>
+        <p>最安の構成は、事業要件を満たせない構成ではありません。停止できない本番をすべてSpotにすると単価は下がりますが、事業損失が増えます。まず可用性、性能、復旧時間を決め、その範囲で過剰な容量と不要な運用を減らします。</p>
+        <p>安定したEC2利用にはSavings PlansやRI、変動部分にはオンデマンド、再実行可能な処理にはSpotを組み合わせます。Auto Scalingでアイドル台数を減らし、Compute Optimizerで過剰なサイズを見つけます。イベント駆動で実行時間が短い処理はLambdaにすると、待機時間のサーバー料金を避けられます。</p>
+
+        <h3>保存期間と通信経路が見えにくい費用を作ります</h3>
+        <p>S3 Lifecycleで古いデータを適切なクラスへ移し、不要な旧バージョンや不完全なマルチパートアップロードを削除します。EBSはgp2からgp3への変更、不要スナップショットの整理を検討します。DBは読み書き量が予測できなければDynamoDB On-Demand、休止時間のある開発環境はRDS停止やAurora Serverless v2が候補です。</p>
+        <p>NAT Gatewayは時間料金と処理データ量の料金があります。S3やDynamoDBへの大量通信はゲートウェイ型VPCエンドポイントへ変更します。CloudFrontのキャッシュは、利用者の応答を速くすると同時にオリジンからの転送量を減らします。AZ間通信にも料金が発生するため、通信量の多い処理では配置を確認します。</p>
+
+        <h3>請求を可視化し、異常を早く知ります</h3>
+        <p>Cost Explorerはサービスやタグごとの傾向分析、AWS Budgetsは予算や予測額のしきい値通知、Cost and Usage Report（CUR）は最も詳細な利用明細をS3へ出力します。コスト配分タグを付けると、部署や環境ごとに費用を説明できます。</p>
+      `,
+      recap: ["要件を満たした上で、アイドルと過剰容量を減らす", "NAT処理料、AZ間転送、古いストレージは見落としやすい", "傾向はCost Explorer、通知はBudgets、詳細分析はCUR"],
+      next: "最後の知識章では、既存システムとデータをAWSへ移し、分析する方法を学びます。",
+      quiz: "v2ch12"
+    },
+    {
+      id: "ch13",
+      phase: "第11部：移し、活用する",
+      title: "移行・データ転送・分析の入口",
+      question: "オンプレミスのサーバー、DB、数十TBのファイルを、停止時間と回線速度に合わせてどう移すのでしょうか。",
+      goals: [
+        "MGN、DMS、DataSync、Snow Family、Transfer Familyを使い分けられる",
+        "ストリーミング取り込みとバッチ変換を区別できる",
+        "Kinesis、Firehose、Glue、Athena、Redshiftの流れを説明できる",
+        "分析サービスをSAAで必要な深さに絞って理解する"
+      ],
+      body: `
+        <h3>移す対象と停止可能時間からサービスを選びます</h3>
+        <p>サーバー全体を大きく変更せずEC2へリホストするならApplication Migration Service（MGN）を使います。稼働中DBの停止を短く移行するならDMSが継続的に変更を複製します。異なるDBエンジンへ移る場合は、Schema Conversion Toolなどでスキーマ変換も検討します。</p>
+        <p>オンプレミスとS3/EFS/FSx間でファイルを高速・継続転送するならDataSyncです。SFTP、FTPS、FTPの既存利用者をS3/EFSへ接続するならTransfer Familyです。回線では数週間かかる数十TB〜PBの一括移行にはSnow Familyの物理デバイスを使います。選ぶ前に「データ量÷実効帯域」で転送時間を概算します。</p>
+
+        <h3>データは取り込み、保存、変換、参照の順に流れます</h3>
+        <p>連続するクリックログやセンサーデータはKinesis Data Streamsへ取り込み、独自アプリでリアルタイム処理できます。運用を減らしてS3、Redshift、OpenSearchへ配信するならData Firehoseを使います。S3に貯めたデータはGlueクローラーでスキーマをカタログ化し、Glue ETLでCSVから列指向のParquetなどへ変換します。</p>
+        <p>AthenaはS3上のデータへサーバーレスでSQLを実行し、スキャン量に応じて課金されます。パーティション、圧縮、Parquetでスキャン量を減らします。複雑で繰り返し実行する大規模分析やBI用のデータウェアハウスにはRedshiftを使います。SAAでは、個別の分析機能よりも、このデータの流れと運用負荷の違いを判断できれば十分です。</p>
+      `,
+      recap: ["サーバーはMGN、DBはDMS、オンラインファイルはDataSync、物理配送はSnow", "連続取り込みはKinesis、配信管理を減らすならFirehose", "S3の変換はGlue、SQL参照はAthena、倉庫はRedshift"],
+      next: "すべての部品を学びました。最後に、問題文から要件を抽出して総合設計します。",
+      quiz: "v2ch13"
+    },
+    {
+      id: "ch14",
+      phase: "総仕上げ",
+      title: "総合設計：Sora Shopを完成させる",
+      question: "複数のサービスが候補に見える長文問題を、どの順序で解けばよいでしょうか。",
+      goals: [
+        "問題文から機能要件と非機能要件を分けて抽出する",
+        "セキュリティ、可用性、性能、コストの優先順位を判断する",
+        "不正解の選択肢が要件のどこに反するか説明する",
+        "弱点分野を特定して復習先を決める"
+      ],
+      body: `
+        <h3>サービス名を見る前に、制約へ印を付けます</h3>
+        <p>長文問題では、まず「何をするか」という機能要件と、「どの程度安全・高速・安価にするか」という非機能要件を分けます。次に、数値条件、最上級表現、運用条件へ印を付けます。「最小の運用負荷」ならマネージドやサーバーレス、「最小コスト」なら要件を満たす中で過剰な構成を除きます。</p>
+        <div class="exam-method">
+          <div><b>1</b><span>対象データと通信の流れを描く</span></div>
+          <div><b>2</b><span>RTO/RPO、遅延、規模を拾う</span></div>
+          <div><b>3</b><span>公開範囲と権限を確認する</span></div>
+          <div><b>4</b><span>運用負荷とコストで候補を絞る</span></div>
+          <div><b>5</b><span>不正解が破る要件を説明する</span></div>
+        </div>
+
+        <h3>完成したSora Shopの構成</h3>
+        <p>Route 53とCloudFrontが世界の利用者を受け、WAFがWeb攻撃を防ぎます。ALBは複数AZのAuto Scaling Groupへ通信を分散します。商品画像はOACで保護したS3、注文はMulti-AZのAurora、セッションはDynamoDBまたはElastiCacheへ置きます。注文後の処理はSQSで分離し、LambdaやECSが処理します。KMSでデータを暗号化し、CloudWatch、CloudTrail、Configで状態・操作・設定を観測します。</p>
+        <p>この構成が常に正解なのではありません。たとえば注文量が小さく変動が大きいならDynamoDBやサーバーレス構成が有利です。重要なのは、各部品を選んだ理由を要件に結び付けて説明できることです。</p>
+        <div class="callout exam"><strong>合格に向けた復習</strong>問題に間違えたら、正解だけを覚えず「問題文のどの言葉が判断材料だったか」「選ばなかったサービスはどの条件で正解になるか」を書き出してください。</div>
+      `,
+      recap: ["最初に制約を拾い、最後にサービスを選ぶ", "不正解が破る要件まで説明する", "弱点は対応する章へ戻って因果関係から復習する"],
+      next: "ここからは公式問題セットと模擬試験で、時間内に判断する練習へ進みます。",
+      quiz: "v2ch14"
+    }
+  ];
+
+  const quizzes = {
+    v2ch01: [
+      {
+        q: "東京リージョン内の1つのデータセンター群が停止しても、Sora Shopを継続したい。最初に採るべき設計はどれですか。",
+        choices: ["東京と米国の2リージョンを常時Active/Activeにする", "同じAZにEC2を2台置く", "複数AZへアプリを配置する", "エッジロケーションだけにDBを置く"],
+        a: 2,
+        exp: "AZは電源やネットワークが独立した拠点です。1つのAZ障害への対策は複数AZ配置です。複数リージョンはリージョン全体の災害対策であり、この要件には過剰です。"
+      },
+      {
+        q: "責任共有モデルで、S3バケットを誤って公開しないための設定は誰の責任ですか。",
+        choices: ["AWS", "利用者", "データセンター事業者", "試験配信会社"],
+        a: 1,
+        exp: "AWSはS3を動かす物理・サービス基盤を守ります。バケットポリシー、公開ブロック、保存データの分類は利用者が設定するため、利用者の責任です。"
+      }
+    ],
+    v2ch02: [
+      {
+        q: "CIDRについて正しい説明はどれですか。",
+        choices: ["/24は/16より広い", "/24は256個のIPアドレスを含む", "10.0.0.0/16はパブリックIPである", "CIDRはポート番号を表す"],
+        a: 1,
+        exp: "/24ではホスト部分が8ビットなので2の8乗、256個のアドレスを含みます。AWSではそのうち5個が予約されます。"
+      },
+      {
+        q: "HTTPSでWebサイトへ接続するとき、標準的に使うポートはどれですか。",
+        choices: ["22", "53", "443", "3306"],
+        a: 2,
+        exp: "HTTPSは443です。22はSSH、53はDNS、3306はMySQLで使われます。必要なポートだけを許可することが安全な設計の基本です。"
+      }
+    ],
+    v2ch03: [
+      {
+        q: "プライベートサブネットのEC2からS3へ毎日数TBを送りたい。インターネットを通さず、NAT処理料金も避ける方法はどれですか。",
+        choices: ["EC2にパブリックIPを付ける", "S3ゲートウェイ型VPCエンドポイントを使う", "NAT Gatewayを追加する", "Internet GatewayをDBへ付ける"],
+        a: 1,
+        exp: "S3とDynamoDBにはゲートウェイ型VPCエンドポイントがあります。ルートテーブルに専用経路が追加され、インターネットとNATを経由しません。"
+      },
+      {
+        q: "セキュリティグループとNACLの説明として正しいものはどれですか。",
+        choices: ["SGはステートレスでNACLはステートフル", "SGはサブネットにだけ付ける", "SGはステートフル、NACLはステートレス", "どちらも戻り通信を自動許可する"],
+        a: 2,
+        exp: "SGはリソースに関連付けるステートフルな制御です。許可した通信の戻りは自動許可されます。NACLはサブネット境界で往復を別々に評価します。"
+      }
+    ],
+    v2ch04: [
+      {
+        q: "EC2上のアプリが特定のS3バケットを読む、安全で運用負荷の小さい方法はどれですか。",
+        choices: ["ルートのアクセスキーをコードへ保存する", "IAMユーザーの長期キーを全EC2へコピーする", "必要なS3権限を持つIAMロールをEC2へ付ける", "S3バケットを公開する"],
+        a: 2,
+        exp: "EC2にはIAMロールを付けます。STSが有効期限の短い認証情報を自動発行・更新するため、漏えいしやすい長期キーを保存しません。"
+      },
+      {
+        q: "SCPでS3削除をDenyし、IAMポリシーでS3削除をAllowした場合、結果はどうなりますか。",
+        choices: ["Allowされる", "Denyされる", "先に作った方が勝つ", "毎回ランダムに決まる"],
+        a: 1,
+        exp: "明示的DenyはAllowより優先されます。またSCPはアカウントで利用可能な権限の上限を決めるため、IAMでそれを超えて許可できません。"
+      }
+    ],
+    v2ch05: [
+      {
+        q: "HTTPSのパス /images と /api で別のターゲットへ振り分けたい。選ぶロードバランサーはどれですか。",
+        choices: ["ALB", "NLB", "GWLB", "NAT Gateway"],
+        a: 0,
+        exp: "ALBはレイヤー7でHTTPのホスト名やパスを判断できます。NLBはTCP/UDP、GWLBは仮想アプライアンスの挿入に使います。"
+      },
+      {
+        q: "EC2を複数台へ増やす前に、アプリをステートレスにする主な理由は何ですか。",
+        choices: ["EC2のCPUを常に100%にするため", "どのEC2へ届いても同じ処理を継続できるため", "S3を使えなくするため", "固定IPを増やすため"],
+        a: 1,
+        exp: "セッションを外部DBやキャッシュへ置けば、ALBがどのEC2へ送っても処理できます。故障したEC2も安全に置き換えられます。"
+      }
+    ],
+    v2ch06: [
+      {
+        q: "複数AZのLinux EC2が同じファイルを同時に読み書きする場合、適切なサービスはどれですか。",
+        choices: ["EBS gp3", "EFS", "S3 Glacier Deep Archive", "EC2 Instance Store"],
+        a: 1,
+        exp: "EFSは複数AZから同時にマウントできるNFS共有ファイルシステムです。EBSは基本的にEC2のブロックデバイスで、AZに属します。"
+      },
+      {
+        q: "アクセス頻度が予測できず、取り出し料金を避けながらS3保管料を自動最適化したい。どれを選びますか。",
+        choices: ["S3 Standardだけ", "S3 Intelligent-Tiering", "S3 One Zone-IA", "S3 Glacier Deep Archive"],
+        a: 1,
+        exp: "Intelligent-Tieringはアクセスパターンに応じて自動で階層を移し、通常階層の取り出し料金がありません。オブジェクトごとの監視・自動化料金は考慮します。"
+      }
+    ],
+    v2ch07: [
+      {
+        q: "RDS Multi-AZと読み取りレプリカの主目的の組み合わせとして正しいものはどれですか。",
+        choices: ["Multi-AZは読み取り性能、レプリカは暗号化", "Multi-AZは高可用性、レプリカは読み取り分散", "どちらもバックアップ削除", "どちらもS3配信"],
+        a: 1,
+        exp: "Multi-AZは同期スタンバイへの自動フェイルオーバーが目的です。読み取りレプリカは非同期複製で参照処理を分散します。"
+      },
+      {
+        q: "DynamoDBの読み取りをマイクロ秒単位まで高速化したい。何を追加しますか。",
+        choices: ["RDS Proxy", "DAX", "NAT Gateway", "EBS io2"],
+        a: 1,
+        exp: "DAXはDynamoDB専用のインメモリキャッシュです。RDS ProxyはRDSへの接続をプールするサービスです。"
+      }
+    ],
+    v2ch08: [
+      {
+        q: "注文受付とメール送信を分離し、メール側が停止しても注文を受け続けたい。間に置く第一候補はどれですか。",
+        choices: ["SQS", "EBS", "Route 53", "CloudHSM"],
+        a: 0,
+        exp: "SQSへ注文後のメッセージを保存すれば、メール処理は回復後に再開できます。処理速度の差もキューが吸収します。"
+      },
+      {
+        q: "1つの注文イベントを、在庫・メール・分析の3システムへ配信したい。適切な構成はどれですか。",
+        choices: ["SNSから各システム用SQSへファンアウト", "1つのEBSを3システムへ配る", "NACLで複製する", "RDS Multi-AZだけを使う"],
+        a: 0,
+        exp: "SNSは1対多のプッシュ配信に向きます。各購読先にSQSを置くと、それぞれが自分の速度で耐久的に処理できます。"
+      }
+    ],
+    v2ch09: [
+      {
+        q: "RTOが24時間、RPOが12時間で、費用を最小にしたい。最初に検討するDR方式はどれですか。",
+        choices: ["Active/Active", "Warm Standby", "Backup and Restore", "全EC2を専有ホストにする"],
+        a: 2,
+        exp: "復旧時間と許容データ損失が長いため、最も安いBackup and Restoreで要件を満たせる可能性が高いです。過剰な常時待機系は不要です。"
+      },
+      {
+        q: "RPO 5分が意味するものはどれですか。",
+        choices: ["5分以内にサービス画面を表示する", "最大5分前までのデータを復旧できる", "5分ごとにEC2を停止する", "障害を5分間だけ許可する"],
+        a: 1,
+        exp: "RPOは許容できるデータ損失の時間です。RTOは復旧までの時間なので、二つを区別します。"
+      }
+    ],
+    v2ch10: [
+      {
+        q: "世界中へS3の画像を低遅延で配り、S3は非公開にしたい。適切な構成はどれですか。",
+        choices: ["S3を公開して直接配信", "CloudFrontとOAC", "NAT Gatewayだけ", "Direct Connectだけ"],
+        a: 1,
+        exp: "CloudFrontがエッジへキャッシュし、OACによってCloudFrontだけが非公開S3を読めるようにします。"
+      },
+      {
+        q: "オンプレミスとAWSを数日で暗号化接続したい。帯域の安定性は最優先ではない。何を選びますか。",
+        choices: ["Site-to-Site VPN", "Direct Connectのみ", "Snowball", "VPC Peering"],
+        a: 0,
+        exp: "VPNはインターネット上に暗号化トンネルを作るため短期間で導入できます。Direct Connectは安定しますが開通に時間がかかります。"
+      }
+    ],
+    v2ch11: [
+      {
+        q: "『誰が昨日S3バケットを削除したか』を調べるサービスはどれですか。",
+        choices: ["CloudWatch", "CloudTrail", "Configだけ", "Macie"],
+        a: 1,
+        exp: "CloudTrailはAPI呼び出しの主体、時刻、操作、対象を記録します。CloudWatchは現在のメトリクスやログの監視が中心です。"
+      },
+      {
+        q: "SQLインジェクションの遮断と、S3内の個人情報発見に使う組み合わせはどれですか。",
+        choices: ["WAFとMacie", "ShieldとEBS", "GuardDutyとNAT", "ConfigとDAX"],
+        a: 0,
+        exp: "WAFはHTTP内容を検査し、SQLインジェクションなどを遮断します。MacieはS3内の機密情報を発見・分類します。"
+      }
+    ],
+    v2ch12: [
+      {
+        q: "24時間一定して稼働し、中断できないEC2を3年間使う。適切な購入方式はどれですか。",
+        choices: ["すべてSpot", "Savings PlansまたはReserved Instances", "毎時間作り直す", "専有ホストが常に最安"],
+        a: 1,
+        exp: "長期で安定した中断不可の利用にはコミット型割引が適します。Spotは中断可能な処理に使います。"
+      },
+      {
+        q: "AWS利用額が予算の80%へ達したとき通知したい。何を使いますか。",
+        choices: ["AWS Budgets", "Cost Explorerだけ", "CloudTrail", "DMS"],
+        a: 0,
+        exp: "AWS Budgetsは実績または予測費用が設定値へ達したときに通知できます。Cost Explorerは傾向の可視化と分析に使います。"
+      }
+    ],
+    v2ch13: [
+      {
+        q: "100Mbps回線で50TBのファイルを短期間に一括移行したい。第一候補はどれですか。",
+        choices: ["Snow Family", "Route 53", "DAX", "WAF"],
+        a: 0,
+        exp: "回線転送では長期間かかる大容量データは、Snow Familyの物理デバイスで配送します。継続的なオンライン同期ならDataSyncを検討します。"
+      },
+      {
+        q: "S3のログへ、サーバーを管理せず必要なときだけSQLを実行したい。どれを選びますか。",
+        choices: ["Athena", "RDS Proxy", "NLB", "CloudHSM"],
+        a: 0,
+        exp: "AthenaはS3上のデータへサーバーレスSQLを実行します。Parquet、圧縮、パーティションでスキャン量と費用を減らします。"
+      }
+    ],
+    v2ch14: [
+      {
+        q: "『運用担当者は2人。アクセスは突発的。処理は30秒以内。最小の運用負荷』という問題で、最初に強く検討する計算方式はどれですか。",
+        choices: ["専有ホスト上の巨大EC2", "Lambda", "常時3ノードのEKS", "オンプレミス増設"],
+        a: 1,
+        exp: "短時間、突発的、運用負荷最小という条件がLambdaに一致します。サービス名より、問題文の制約から候補を選びます。"
+      },
+      {
+        q: "模擬問題を間違えた後の復習として、最も効果的な方法はどれですか。",
+        choices: ["正解の記号だけ覚える", "問題を削除する", "判断材料と、不正解が破る要件を説明する", "同じ問題を解説なしで連打する"],
+        a: 2,
+        exp: "本試験では表現の異なるシナリオが出ます。判断理由と比較条件を説明できるようにすると、初見問題へ知識を転用できます。"
+      }
+    ]
+  };
+
+  function renderToc() {
+    const groups = new Map();
+    lessons.forEach((lesson, index) => {
+      if (!groups.has(lesson.phase)) groups.set(lesson.phase, []);
+      groups.get(lesson.phase).push({ lesson, index });
+    });
+    const toc = document.querySelector(".toc");
+    if (!toc) return;
+    toc.innerHTML = [...groups.entries()].map(([phase, items]) => `
+      <div class="toc-group">
+        <h2>${phase}</h2>
+        ${items.map(({ lesson, index }) => `<a href="#${lesson.id}"><span class="num">${String(index).padStart(2, "0")}</span>${lesson.title}</a>`).join("")}
+      </div>`).join("");
+  }
+
+  function renderLesson(lesson, index) {
+    return `
+      <article class="chapter lesson" id="${lesson.id}">
+        <div class="lesson-position">
+          <span>${lesson.phase}</span>
+          <span>LESSON ${String(index).padStart(2, "0")} / ${String(lessons.length - 1).padStart(2, "0")}</span>
+        </div>
+        <h2 class="ch-title">${lesson.title}</h2>
+        <p class="lesson-question">${lesson.question}</p>
+        <section class="learning-goals">
+          <h3>この章でできるようになること</h3>
+          <ul>${lesson.goals.map(goal => `<li>${goal}</li>`).join("")}</ul>
+        </section>
+        <div class="lesson-body">${lesson.body}</div>
+        <section class="lesson-recap">
+          <h3>この章の要点</h3>
+          <ol>${lesson.recap.map(item => `<li>${item}</li>`).join("")}</ol>
+        </section>
+        ${lesson.quiz ? `<div class="quiz" data-quiz="${lesson.quiz}"></div>` : ""}
+        <div class="lesson-bridge"><b>次につながる問い</b><p>${lesson.next}</p></div>
+        <div class="pager">
+          ${index > 0 ? `<a class="btn" href="#${lessons[index - 1].id}">← 前の章</a>` : `<a class="btn" href="#top">← トップ</a>`}
+          <button class="btn primary" data-complete="${lesson.id}" type="button">この章を完了</button>
+          ${index < lessons.length - 1 ? `<a class="btn" href="#${lessons[index + 1].id}">次の章 →</a>` : `<a class="btn" href="#top">トップへ ↑</a>`}
+        </div>
+      </article>`;
+  }
+
+  function renderCourse() {
+    renderToc();
+    const content = document.querySelector(".content");
+    if (!content) return;
+    content.innerHTML = `
+      <section class="hero" id="top">
+        <div class="kicker">AWS CERTIFIED SOLUTIONS ARCHITECT – ASSOCIATE</div>
+        <div class="status-pill">AWS公式ガイド確認済み：SAA-C03</div>
+        <h2>Sora Shopを育てながら、AWS設計の理由を学ぶ</h2>
+        <p>初学者のためのストーリー型教材です。各章で一つの課題を解決し、最後に「なぜそのサービスを選ぶのか」を自分の言葉で説明できる状態を目指します。</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#ch00">最初から学ぶ</a>
+          <a class="btn" href="#ch14">総仕上げへ</a>
+          <button class="btn" id="reset-progress" type="button">進捗をリセット</button>
+        </div>
+        <div class="hero-grid">
+          <div class="stat"><b>15章</b><span>基礎から総合設計まで</span></div>
+          <div class="stat"><b>28問</b><span>学習直後の確認問題</span></div>
+          <div class="stat"><b>10+</b><span>操作できる図と演習</span></div>
+          <div class="stat"><b>4領域</b><span>公式試験ドメインを網羅</span></div>
+        </div>
+        <div class="course-principle">
+          <b>現在地が分かる → 背景を読む → 図を動かす → 学んだ範囲だけ解く → 次章へつなぐ</b>
+        </div>
+      </section>
+      <section class="course-map" aria-label="コース全体像">
+        <h2>学習の全体像</h2>
+        <p>左から右へ、設計に必要な判断材料を積み上げます。</p>
+        <div>
+          <a href="#ch01"><b>1. 地図</b><span>AWSと試験</span></a>
+          <a href="#ch02"><b>2. 土台</b><span>Network / IAM</span></a>
+          <a href="#ch05"><b>3. 部品</b><span>Compute / Data</span></a>
+          <a href="#ch08"><b>4. 連携</b><span>Serverless / Queue</span></a>
+          <a href="#ch09"><b>5. 設計</b><span>HA / Security / Cost</span></a>
+          <a href="#ch14"><b>6. 判断</b><span>総合問題</span></a>
+        </div>
+      </section>
+      ${lessons.map(renderLesson).join("")}
+      <section class="source-note">
+        <h2>一次情報と更新方針</h2>
+        <p>試験形式・配点・範囲はAWS公式 SAA-C03 Exam Guideを基準にしています。料金、サービス仕様、試験範囲は変更されるため、受験予約前に公式情報を確認してください。</p>
+        <p class="refs">
+          <a href="https://aws.amazon.com/jp/certification/certified-solutions-architect-associate/" target="_blank" rel="noopener">AWS公式 試験ページ</a>
+          <a href="https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html" target="_blank" rel="noopener">AWS公式 Exam Guide</a>
+          <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html" target="_blank" rel="noopener">Well-Architected Framework</a>
+          <a href="https://skillbuilder.aws/" target="_blank" rel="noopener">AWS Skill Builder</a>
+        </p>
+      </section>`;
+    window.QUIZZES = quizzes;
+  }
+
+  renderCourse();
+})();
+</script>
+<script>function el(html) {
+  const t = document.createElement("template");
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+window.initInteractives = function initInteractives() {
+  initShared();
+  initVpcLab();
+  initIamEval();
+  initS3Picker();
+  initElbChooser();
+  initMsgLab();
+  initDrLab();
+  initFailover();
+  initThreeTier();
+  initCidrLab();
+  initArchitectLab();
+};
+
+function initShared() {
+  const host = document.getElementById("lab-shared");
+  if (!host) return;
+  const items = [
+    ["データセンターの鍵と監視", "aws"],
+    ["ハイパーバイザー", "aws"],
+    ["リージョン間の骨干ネットワーク", "aws"],
+    ["ゲストOSのパッチ", "you"],
+    ["IAMユーザーのMFA", "you"],
+    ["S3バケットの公開設定", "you"],
+    ["RDSのエンジンパッチ（マネージド）", "aws"],
+    ["RDSに入れる個人データの分類", "you"],
+    ["KMSキーのローテーション設定", "you"],
+    ["Lambda実行環境の基盤", "aws"]
+  ];
+  host.innerHTML = "";
+  const grid = el('<div class="grid-2"></div>');
+  items.forEach(([name, who]) => {
+    const c = el(`<button class="chip" type="button">${name}<br><small>クリックして担当を判定</small></button>`);
+    c.addEventListener("click", () => {
+      c.classList.add("on");
+      c.querySelector("small").textContent = who === "aws" ? "AWSの責任（クラウドのセキュリティ）" : "あなたの責任（クラウド内のセキュリティ）";
+    });
+    grid.appendChild(c);
+  });
+  host.appendChild(grid);
+}
+
+function initCidrLab() {
+  const host = document.getElementById("lab-cidr");
+  if (!host) return;
+  host.innerHTML = `
+    <div class="lab-controls">
+      <label>プレフィックス <input id="cidr-n" type="range" min="16" max="28" value="24"></label>
+      <span id="cidr-out" class="mono"></span>
+    </div>
+    <p class="lab-note" id="cidr-note"></p>
+    <svg class="scene" viewBox="0 0 900 200">
+      <rect class="node" x="40" y="50" width="820" height="90" rx="12" id="cidr-bar"/>
+      <text class="label" x="50" y="40">VPC 10.0.0.0/16 の中で、スライダーの /n サブネットが占める広さ</text>
+    </svg>`;
+  const n = host.querySelector("#cidr-n");
+  const paint = () => {
+    const p = Number(n.value);
+    const hosts = Math.pow(2, 32 - p) - 2;
+    host.querySelector("#cidr-out").textContent = `10.0.0.0/${p}  ≈ 使えるIP ${Math.max(hosts, 0)} 個`;
+    const width = Math.max(36, Math.min(820, 820 * Math.pow(2, 16 - p)));
+    host.querySelector("#cidr-bar").setAttribute("width", String(width));
+    host.querySelector("#cidr-note").textContent =
+      p <= 20 ? "広い。大きなVPCや多数のサブネット向け。試験ではVPCに /16、サブネットに /24 がよく出る。" :
+      p <= 24 ? "/24 は256アドレス。よく使うサイズ。AWS予約で実質使えるのは少し減る。" :
+      "狭い。LambdaやENIが多いとすぐ枯渇する。試験では「IPが足りない」シナリオで出る。";
+  };
+  n.addEventListener("input", paint);
+  paint();
+}
+
+function initVpcLab() {
+  const host = document.getElementById("lab-vpc");
+  if (!host) return;
+  host.innerHTML = `
+    <div class="lab-controls">
+      <button class="chip" data-path="web" type="button">1. ユーザー → Web</button>
+      <button class="chip" data-path="nat" type="button">2. アプリ → インターネット（NAT）</button>
+      <button class="chip" data-path="s3" type="button">3. アプリ → S3（エンドポイント）</button>
+      <button class="chip" data-path="block" type="button">4. インターネット → アプリ（拒否）</button>
+    </div>
+    <p class="lab-note" id="vpc-msg">ボタンを押すと、パケットの通り道が動きます。</p>
+    <svg class="scene" viewBox="0 0 960 380" id="vpc-svg"></svg>`;
+  const svg = host.querySelector("#vpc-svg");
+  svg.innerHTML = `
+    <text class="label" x="20" y="28">インターネット</text>
+    <rect class="node" id="n-inet" x="20" y="40" width="120" height="48" rx="10"/>
+    <text class="label" x="42" y="70">Internet</text>
+    <rect class="node" id="n-igw" x="180" y="40" width="120" height="48" rx="10"/>
+    <text class="label" x="214" y="70">IGW</text>
+    <rect class="node" id="n-alb" x="360" y="40" width="140" height="48" rx="10"/>
+    <text class="label" x="392" y="70">ALB（公開）</text>
+    <rect x="80" y="130" width="800" height="220" rx="16" fill="#13202e" stroke="#3d5570"/>
+    <text class="label" x="100" y="156">VPC 10.0.0.0/16</text>
+    <rect x="110" y="170" width="280" height="150" rx="12" fill="#1b3340" stroke="#4e7a72"/>
+    <text class="label" x="120" y="192">パブリックサブネット / AZ-a</text>
+    <rect class="node" id="n-nat" x="150" y="210" width="120" height="44" rx="8"/>
+    <text class="label" x="176" y="237">NAT GW</text>
+    <rect x="430" y="170" width="280" height="150" rx="12" fill="#2a2430" stroke="#7a5a6a"/>
+    <text class="label" x="440" y="192">プライベートサブネット / AZ-a</text>
+    <rect class="node" id="n-app" x="480" y="220" width="160" height="50" rx="8"/>
+    <text class="label" x="510" y="250">App EC2</text>
+    <rect class="node" id="n-s3" x="760" y="220" width="110" height="50" rx="8"/>
+    <text class="label" x="792" y="250">S3</text>
+    <text class="label" x="760" y="210" font-size="11">ゲートウェイVPCE</text>
+    <circle id="pkt" class="pkt" r="8" cx="80" cy="64" opacity="0"/>`;
+  const pkt = svg.querySelector("#pkt");
+  const msg = host.querySelector("#vpc-msg");
+  const paths = {
+    web: { pts: [[80,64],[240,64],[430,64],[430,160],[560,245]], text: "ユーザー → IGW → ALB（公開サブネット）。SGで80/443だけ許可。" },
+    nat: { pts: [[560,245],[210,232],[240,64],[80,64]], text: "プライベートEC2はパブリックIPを持たない。外向きはNAT経由。戻りはNATが覚えているので入れる。" },
+    s3: { pts: [[560,245],[815,245]], text: "S3ゲートウェイエンドポイントはルートテーブルのプレフィックスリスト。インターネットもNAT料も不要。" },
+    block: { pts: [[80,64],[240,64],[430,64]], text: "インターネットからプライベートEC2へ直接は届かない。ルートもパブリックIPもない。これが三段設計の要点。" }
+  };
+  function animate(key) {
+    const { pts, text } = paths[key];
+    msg.textContent = text;
+    svg.querySelectorAll(".node").forEach(n => n.classList.remove("hot"));
+    pkt.setAttribute("opacity", "1");
+    pkt.setAttribute("cx", pts[0][0]);
+    pkt.setAttribute("cy", pts[0][1]);
+    const moveTo = (x, y, done) => {
+      const x0 = Number(pkt.getAttribute("cx"));
+      const y0 = Number(pkt.getAttribute("cy"));
+      const t0 = performance.now();
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / 480);
+        const e = 1 - (1 - k) * (1 - k);
+        pkt.setAttribute("cx", x0 + (x - x0) * e);
+        pkt.setAttribute("cy", y0 + (y - y0) * e);
+        if (k < 1) requestAnimationFrame(tick);
+        else done();
+      };
+      requestAnimationFrame(tick);
+    };
+    let i = 0;
+    const step = () => {
+      i++;
+      if (i >= pts.length) return;
+      moveTo(pts[i][0], pts[i][1], step);
+    };
+    step();
+  }
+  host.querySelectorAll("[data-path]").forEach(b => {
+    b.addEventListener("click", () => {
+      host.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+      animate(b.dataset.path);
+    });
+  });
+}
+
+function initArchitectLab() {
+  const host = document.getElementById("lab-architect");
+  if (!host) return;
+
+  const services = [
+    { id: "edge", name: "CloudFront + WAF", icon: "🌍", good: true, hint: "世界の入口。キャッシュとWeb攻撃対策。" },
+    { id: "alb", name: "ALB", icon: "⚖️", good: true, hint: "HTTPを複数AZのアプリへ分散。" },
+    { id: "asg", name: "EC2 Auto Scaling（2 AZ）", icon: "🖥️", good: true, hint: "障害時の交換と水平スケール。" },
+    { id: "db", name: "RDS Multi-AZ", icon: "🗄️", good: true, hint: "同期スタンバイへ自動フェイルオーバ。" },
+    { id: "single", name: "単一AZの巨大EC2", icon: "🏢", good: false, hint: "単一障害点。大きくしてもAZ障害には耐えない。" },
+    { id: "publicdb", name: "公開サブネットのRDS", icon: "🔓", good: false, hint: "DBはプライベートに置き、アプリSGからだけ許可。" }
+  ];
+
+  host.innerHTML = `
+    <p class="lab-note">要件：世界向けWeb / AZ障害に耐える / DBは非公開 / HTTP攻撃を防ぐ</p>
+    <div class="lab-controls" id="arch-options"></div>
+    <div class="arch-flow" id="arch-flow" aria-live="polite"></div>
+    <div class="lab-controls">
+      <button class="btn primary" id="arch-check" type="button">構成を採点</button>
+      <button class="btn" id="arch-reset" type="button">やり直す</button>
+    </div>
+    <p class="lab-note" id="arch-result">4つの適切なサービスを選んでください。</p>`;
+
+  const options = host.querySelector("#arch-options");
+  const flow = host.querySelector("#arch-flow");
+  const result = host.querySelector("#arch-result");
+  const selected = new Set();
+
+  const render = () => {
+    flow.innerHTML = selected.size
+      ? [...selected].map(id => {
+          const service = services.find(s => s.id === id);
+          return `<div class="arch-node ${service.good ? "" : "risky"}"><span>${service.icon}</span><b>${service.name}</b><small>${service.hint}</small></div>`;
+        }).join('<span class="arch-arrow">→</span>')
+      : '<div class="arch-empty">ここに構成が並びます</div>';
+
+    options.querySelectorAll("[data-service]").forEach(button => {
+      button.classList.toggle("on", selected.has(button.dataset.service));
+    });
+  };
+
+  services.forEach(service => {
+    const button = el(`<button class="chip" data-service="${service.id}" type="button">${service.icon} ${service.name}</button>`);
+    button.addEventListener("click", () => {
+      if (selected.has(service.id)) selected.delete(service.id);
+      else selected.add(service.id);
+      render();
+    });
+    options.appendChild(button);
+  });
+
+  host.querySelector("#arch-check").addEventListener("click", () => {
+    const good = services.filter(s => s.good).map(s => s.id);
+    const missing = good.filter(id => !selected.has(id));
+    const risky = [...selected].filter(id => !services.find(s => s.id === id).good);
+    if (!missing.length && !risky.length) {
+      result.innerHTML = "<strong>✓ 合格構成</strong> エッジ → ALB → 複数AZの計算層 → Multi-AZ DB。各層のSGは直前の層からだけ許可します。";
+      result.className = "lab-note result-ok";
+    } else {
+      result.innerHTML = `<strong>再設計：</strong>${missing.length ? ` 必要な部品が${missing.length}個不足。` : ""}${risky.length ? " 単一障害点または公開DBが含まれています。" : ""}`;
+      result.className = "lab-note result-bad";
+    }
+  });
+
+  host.querySelector("#arch-reset").addEventListener("click", () => {
+    selected.clear();
+    result.textContent = "4つの適切なサービスを選んでください。";
+    result.className = "lab-note";
+    render();
+  });
+
+  render();
+}
+
+function initIamEval() {
+  const host = document.getElementById("lab-iam");
+  if (!host) return;
+  const layers = [
+    { id: "scp", name: "1. SCP（Organizations）", desc: "アカウントに「やってはいけないこと」の天井。" },
+    { id: "id", name: "2. アイデンティティベースポリシー", desc: "ユーザー／グループ／ロールに付く許可。" },
+    { id: "res", name: "3. リソースベースポリシー", desc: "S3バケットなど資源側の許可。クロスアカウントで特に重要。" },
+    { id: "perm", name: "4. 権限境界・セッションポリシー", desc: "最大権限をさらに狭めるオプション。" },
+    { id: "kms", name: "5. KMSキーポリシー", desc: "暗号化オブジェクトでは最後の門。" }
+  ];
+  host.innerHTML = `<p class="lab-note">各層をクリック。最後に「評価してみる」で、明示的拒否が最優先であることを確認します。</p>`;
+  const box = el('<div></div>');
+  layers.forEach(l => {
+    const row = el(`<button class="choice" type="button"><strong>${l.name}</strong><br>${l.desc}</button>`);
+    row.addEventListener("click", () => row.classList.toggle("correct"));
+    box.appendChild(row);
+  });
+  const deny = el('<label class="chip" style="margin:10px 0;display:inline-block"><input type="checkbox" id="iam-deny"> どこかに明示的 Deny がある</label>');
+  const go = el('<button class="btn primary" type="button">評価してみる</button>');
+  const out = el('<p class="lab-note" id="iam-out"></p>');
+  go.addEventListener("click", () => {
+    const explicit = host.querySelector("#iam-deny").checked;
+    out.textContent = explicit
+      ? "結果: 拒否。明示的 Deny は Allow より強い。SCP・IAM・リソース・境界のどれにあっても最終的に拒否。"
+      : "結果: すべての層で Allow が揃い、Deny が無いときだけ許可。どれか欠けても（特にKMS）403になる。";
+  });
+  host.append(box, deny, go, out);
+}
+
+function initS3Picker() {
+  const host = document.getElementById("lab-s3");
+  if (!host) return;
+  const cases = [
+    { t: "毎日何度も読む画像", a: "S3 Standard", w: "低レイテンシ・取り出し料なし。デフォルト。" },
+    { t: "月1回だけ読むがすぐ必要。AZ障害も耐える", a: "S3 Standard-IA", w: "30日最低保管と128KB最低課金、取り出し料あり。" },
+    { t: "再作成できるセカンダリ複製。安くしたい", a: "S3 One Zone-IA", w: "AZが1つ。本データには使わない。" },
+    { t: "頻度不明。取り出し料は嫌", a: "S3 Intelligent-Tiering", w: "監視料はかかるが自動階層化。" },
+    { t: "四半期に1回、ミリ秒で取りたいアーカイブ", a: "S3 Glacier Instant Retrieval", w: "90日最低。Standard-IAより保管は安いが取り出しは高い。" },
+    { t: "年1回で何時間待ってもよい監査ログ7年", a: "S3 Glacier Deep Archive", w: "180日最低。最安の長期保管。復元が必要。" }
+  ];
+  host.innerHTML = "";
+  cases.forEach(c => {
+    const b = el(`<button class="chip" type="button">${c.t}</button>`);
+    b.addEventListener("click", () => {
+      host.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+      document.getElementById("s3-ans").innerHTML = `<strong>第一候補: ${c.a}</strong><br>${c.w}`;
+    });
+    host.appendChild(b);
+  });
+}
+
+function initElbChooser() {
+  const host = document.getElementById("lab-elb");
+  if (!host) return;
+  const q = [
+    { t: "ホスト名やパスで振り分け、OIDC認証も", a: "ALB（L7）" },
+    { t: "ゲームのUDP、超低遅延、固定IP", a: "NLB（L4）" },
+    { t: "仮想ファイアウォールにトラフィックを通したい", a: "GWLB" },
+    { t: "TLS終端してHTTPヘッダを見る", a: "ALB" }
+  ];
+  host.innerHTML = "";
+  q.forEach(item => {
+    const b = el(`<button class="chip" type="button">${item.t}</button>`);
+    b.addEventListener("click", () => {
+      b.classList.add("on");
+      b.textContent = `${item.t} → ${item.a}`;
+    });
+    host.appendChild(b);
+  });
+}
+
+function initMsgLab() {
+  const host = document.getElementById("lab-msg");
+  if (!host) return;
+  host.innerHTML = `
+    <div class="lab-controls">
+      <button class="chip" data-m="sqs" type="button">注文を1件ずつ確実に処理</button>
+      <button class="chip" data-m="sns" type="button">1件のイベントを3チームへ同時通知</button>
+      <button class="chip" data-m="eb" type="button">EC2の状態変化だけを拾って自動化</button>
+      <button class="chip" data-m="sfn" type="button">承認待ち→請求→メールの手順を管理</button>
+    </div>
+    <svg class="scene" viewBox="0 0 960 300" id="msg-svg"></svg>
+    <p class="lab-note" id="msg-note">シナリオを押してください。</p>`;
+  const svg = host.querySelector("#msg-svg");
+  const note = host.querySelector("#msg-note");
+  const draw = (mode) => {
+    const map = {
+      sqs: { title: "SQS: キュー（プル）", body: "Producer → Queue → Consumer。追いつかない間メッセージが待つ。標準は少なくとも1回、FIFOは順序と重複排除。" },
+      sns: { title: "SNS: ファンアウト（プッシュ）", body: "Publisher → Topic → 多数の購読者。耐久処理が要る購読者にはSQSを挟む。" },
+      eb: { title: "EventBridge: ルールで路由", body: "ソースのJSONをパターンマッチしてターゲットへ。AWSイベントやSaaS連携の第一候補。" },
+      sfn: { title: "Step Functions: オーケストレーション", body: "分岐・待ち・再試行を状態マシンで。Lambdaをコードでつなぎすぎるときの代替。" }
+    };
+    const m = map[mode];
+    note.textContent = m.body;
+    svg.innerHTML = `
+      <text class="label" x="24" y="36" font-size="16">${m.title}</text>
+      <rect class="node hot" x="40" y="80" width="140" height="56" rx="10"/>
+      <text class="label" x="70" y="114">Producer</text>
+      <rect class="node hot" x="260" y="80" width="180" height="56" rx="10"/>
+      <text class="label" x="300" y="114">${mode === "sfn" ? "State machine" : mode === "sqs" ? "Queue" : mode === "sns" ? "Topic" : "Event bus"}</text>
+      <rect class="node" x="520" y="40" width="150" height="48" rx="10"/>
+      <rect class="node" x="520" y="110" width="150" height="48" rx="10"/>
+      <rect class="node" x="520" y="180" width="150" height="48" rx="10"/>
+      <text class="label" x="545" y="70">Target A</text>
+      <text class="label" x="545" y="140">Target B</text>
+      <text class="label" x="545" y="210">Target C</text>
+      <path d="M180 108 H260" stroke="#ff9900" stroke-width="3"/>
+      <path d="M440 108 H520" stroke="#2bd4c7" stroke-width="3"/>
+      <path d="M440 108 C480 108 480 64 520 64" stroke="#2bd4c7" stroke-width="3" fill="none"/>
+      <path d="M440 108 C480 108 480 204 520 204" stroke="#2bd4c7" stroke-width="3" fill="none"/>`;
+  };
+  host.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
+    host.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    draw(b.dataset.m);
+  }));
+  draw("sqs");
+}
+
+function initDrLab() {
+  const host = document.getElementById("lab-dr");
+  if (!host) return;
+  host.innerHTML = `
+    <label>RTO の厳しさ（左=何日でも可 / 右=ほぼゼロ）
+      <input id="dr-rto" type="range" min="0" max="3" value="0" style="width:100%">
+    </label>
+    <div class="card" id="dr-out"></div>`;
+  const data = [
+    { n: "バックアップ＆リストア", c: "最安。S3/AMI/スナップショットから組み立て。RTOは数時間〜1日、RPOはバックアップ間隔。" },
+    { n: "パイロットライト", c: "中核（DBなど）だけ別リージョンで小さく点火。災害時にアプリ層をスケールアウト。" },
+    { n: "ウォームスタンバイ", c: "縮小版を常時稼働。切替は速いがコスト増。" },
+    { n: "マルチサイト Active/Active", c: "両リージョンで本番相当。RTO/RPO最小、コスト最大。Route 53やGlobal Acceleratorで分散。" }
+  ];
+  const paint = () => {
+    const i = Number(host.querySelector("#dr-rto").value);
+    host.querySelector("#dr-out").innerHTML = `<h4>${data[i].n}</h4><p>${data[i].c}</p><p class="lab-note">試験では「要件のRTO/RPOと予算」を先に読み、過剰なActive-Activeを選ばない。</p>`;
+  };
+  host.querySelector("#dr-rto").addEventListener("input", paint);
+  paint();
+}
+
+function initFailover() {
+  const host = document.getElementById("lab-fail");
+  if (!host) return;
+  host.innerHTML = `
+    <div class="lab-controls">
+      <button class="btn primary" id="fail-btn" type="button">AZ-a を停止させる</button>
+      <button class="btn" id="fail-reset" type="button">戻す</button>
+    </div>
+    <svg class="scene" viewBox="0 0 960 300">
+      <rect class="node" id="f-alb" x="400" y="20" width="160" height="44" rx="8"/>
+      <text class="label" x="450" y="48">ALB</text>
+      <rect class="node" id="f-a" x="80" y="120" width="280" height="120" rx="12"/>
+      <text class="label" id="f-at" x="160" y="155">AZ-a（正常）</text>
+      <text class="label" x="150" y="190">EC2 × 2  / RDS プライマリ</text>
+      <rect class="node" id="f-b" x="600" y="120" width="280" height="120" rx="12"/>
+      <text class="label" x="680" y="155">AZ-b（待機）</text>
+      <text class="label" x="650" y="190">EC2 × 2  / RDS スタンバイ</text>
+    </svg>
+    <p class="lab-note" id="fail-msg">正常時: ALBは両AZに振り分け、RDSは同期スタンバイ。</p>`;
+  const down = () => {
+    host.querySelector("#f-a").style.fill = "#4a2030";
+    host.querySelector("#f-at").textContent = "AZ-a（障害）";
+    host.querySelector("#fail-msg").textContent = "ALBはAZ-aを外し、Auto ScalingがAZ-bを増やす。RDSはスタンバイへ自動フェイルオーバ（数分）。これがMulti-AZ。";
+  };
+  const up = () => {
+    host.querySelector("#f-a").style.fill = "";
+    host.querySelector("#f-at").textContent = "AZ-a（正常）";
+    host.querySelector("#fail-msg").textContent = "正常時: ALBは両AZに振り分け、RDSは同期スタンバイ。";
+  };
+  host.querySelector("#fail-btn").addEventListener("click", down);
+  host.querySelector("#fail-reset").addEventListener("click", up);
+}
+
+function initThreeTier() {
+  const host = document.getElementById("lab-3tier");
+  if (!host) return;
+  const layers = [
+    { n: "エッジ", d: "Route 53 と CloudFront。世界の入口。WAF/Shieldもここ。" },
+    { n: "公開層", d: "パブリックサブネットの ALB。インスタンスは置かないことも多い。" },
+    { n: "アプリ層", d: "プライベートサブネットの EC2/ECS/Lambda。SGはALBからのみ。" },
+    { n: "データ層", d: "さらに内側の RDS/DynamoDB/ElastiCache。アプリSGからのみ。" }
+  ];
+  host.innerHTML = "";
+  layers.forEach((l, i) => {
+    const b = el(`<button class="choice" type="button"><strong>${i + 1}. ${l.n}</strong> — クリック</button>`);
+    b.addEventListener("click", () => { b.classList.add("correct"); b.innerHTML = `<strong>${i + 1}. ${l.n}</strong><br>${l.d}`; });
+    host.appendChild(b);
+  });
+}
+</script>
+<script>const DONE_KEY = "saa-c03-course-v2-done";
+
+function qs(s, r = document) { return r.querySelector(s); }
+function qsa(s, r = document) { return [...r.querySelectorAll(s)]; }
+
+function getDone() {
+  try { return JSON.parse(localStorage.getItem(DONE_KEY) || "[]"); }
+  catch { return []; }
+}
+function setDone(ids) {
+  localStorage.setItem(DONE_KEY, JSON.stringify(ids));
+}
+
+function wrapTips(root) {
+  qsa(".tip", root).forEach(node => {
+    if (node.dataset.bound) return;
+    node.dataset.bound = "1";
+    const key = node.dataset.term || node.textContent.trim();
+    node.addEventListener("mouseenter", e => showTip(e, key));
+    node.addEventListener("mouseleave", hideTip);
+    node.addEventListener("focus", e => showTip(e, key));
+    node.addEventListener("blur", hideTip);
+    node.tabIndex = 0;
+  });
+}
+
+let tipEl;
+function showTip(e, key) {
+  const g = window.GLOSSARY[key] || window.GLOSSARY[key.replace(/[（）]/g, "")] || null;
+  if (!tipEl) {
+    tipEl = document.createElement("div");
+    tipEl.className = "tooltip";
+    document.body.appendChild(tipEl);
+  }
+  if (g) tipEl.innerHTML = `<b>${g.t}</b>${g.d}`;
+  else tipEl.innerHTML = `<b>${key}</b>試験で頻出の用語です。前後の本文と公式ドキュメントで意味を押さえてください。`;
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = Math.min(r.left, window.innerWidth - 340);
+  const y = r.bottom + 8;
+  tipEl.style.left = `${Math.max(8, x)}px`;
+  tipEl.style.top = `${y}px`;
+  tipEl.classList.add("show");
+}
+function hideTip() { if (tipEl) tipEl.classList.remove("show"); }
+
+function renderQuizzes() {
+  qsa("[data-quiz]").forEach(box => {
+    const id = box.dataset.quiz;
+    const items = (window.QUIZZES || {})[id] || [];
+    box.innerHTML = `<h4>理解の確認</h4>`;
+    items.forEach((item, qi) => {
+      const wrap = document.createElement("div");
+      wrap.className = "q-item";
+      wrap.innerHTML = `<p><strong>Q${qi + 1}.</strong> ${item.q}</p>`;
+      item.choices.forEach((c, ci) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice";
+        b.textContent = `${String.fromCharCode(65 + ci)}. ${c}`;
+        b.addEventListener("click", () => {
+          if (wrap.dataset.locked) return;
+          wrap.dataset.locked = "1";
+          qsa(".choice", wrap).forEach((el, idx) => {
+            if (idx === item.a) el.classList.add("correct");
+          });
+          if (ci !== item.a) b.classList.add("wrong");
+          const ex = document.createElement("div");
+          ex.className = "explain show";
+          ex.textContent = item.exp;
+          wrap.appendChild(ex);
+        });
+        wrap.appendChild(b);
+      });
+      box.appendChild(wrap);
+    });
+  });
+}
+
+function updateProgress() {
+  const chapters = qsa(".chapter");
+  const done = new Set(getDone());
+  const n = chapters.length;
+  const c = [...done].filter(id => qs("#" + id)).length;
+  const pct = n ? Math.round((c / n) * 100) : 0;
+  qs("#prog-bar").style.width = pct + "%";
+  qs("#prog-text").textContent = `${c} / ${n} 単元 (${pct}%)`;
+  qsa(".toc a[href^='#ch']").forEach(a => {
+    const id = a.getAttribute("href").slice(1);
+    a.classList.toggle("done", done.has(id));
+  });
+}
+
+function markDone(id) {
+  const done = new Set(getDone());
+  done.add(id);
+  setDone([...done]);
+  updateProgress();
+}
+
+function initNav() {
+  const links = qsa(".toc a");
+  const map = links.map(a => ({ a, el: qs(a.getAttribute("href")) })).filter(x => x.el);
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(l => l.classList.remove("active"));
+      const hit = map.find(x => x.el === en.target);
+      if (hit) hit.a.classList.add("active");
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  map.forEach(x => io.observe(x.el));
+
+  qs("#toc-search")?.addEventListener("input", e => {
+    const q = e.target.value.trim().toLowerCase();
+    links.forEach(a => {
+      a.style.display = a.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  });
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("saa-theme");
+  if (saved) document.documentElement.dataset.theme = saved;
+  const button = qs("#theme-btn");
+  const syncLabel = () => {
+    if (button) button.textContent = document.documentElement.dataset.theme === "light" ? "🌙 ダーク" : "☀️ ライト";
+  };
+  syncLabel();
+  qs("#theme-btn")?.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next === "dark" ? "" : "light";
+    localStorage.setItem("saa-theme", document.documentElement.dataset.theme || "dark");
+    syncLabel();
+  });
+}
+
+function initMobileMenu() {
+  const button = qs("#menu-btn");
+  const sidebar = qs("#site-sidebar");
+  if (!button || !sidebar) return;
+
+  const close = () => {
+    sidebar.classList.remove("open");
+    button.setAttribute("aria-expanded", "false");
+  };
+
+  button.addEventListener("click", () => {
+    const open = sidebar.classList.toggle("open");
+    button.setAttribute("aria-expanded", String(open));
+  });
+
+  qsa("a", sidebar).forEach(link => link.addEventListener("click", close));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") close();
+  });
+}
+
+function initProgressActions() {
+  const done = new Set(getDone());
+  qsa("[data-complete]").forEach(button => {
+    if (done.has(button.dataset.complete)) button.textContent = "✓ 完了済み";
+    button.addEventListener("click", () => {
+      markDone(button.dataset.complete);
+      button.textContent = "✓ 完了済み";
+    });
+  });
+
+  qs("#reset-progress")?.addEventListener("click", () => {
+    if (!window.confirm("すべての単元の完了状態をリセットしますか？")) return;
+    setDone([]);
+    qsa("[data-complete]").forEach(button => {
+      button.textContent = "この単元を完了";
+    });
+    updateProgress();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  wrapTips(document);
+  renderQuizzes();
+  initNav();
+  initTheme();
+  initMobileMenu();
+  updateProgress();
+  window.initInteractives?.();
+  initProgressActions();
+});
+</script>
+</body>
+</html>
